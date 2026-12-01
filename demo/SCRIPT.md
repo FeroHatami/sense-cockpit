@@ -19,7 +19,7 @@ Here is how. Every line is one shell of the target in a real MULTI run; green is
 Verified at scoring resolution: 1.23 at 351 nanometres, 1.04 at 527, 0.76 at 1053. Every rule check passes, and the designs are robust: a 2 percent error in any parameter costs at most 2.4 percent.
 
 ## 5. The cockpit (25 s)
-This is the tool. On top, the champion per wavelength with its rule checks. On the left, the physicist types a hypothesis; the logbook keeps every verdict, refuted ones too. On the right, every dot is one MULTI run, and you click it to see the pulse and the implosion.
+This is the tool. On top, how we got here: every idea that worked, from 0.17 to 1.23. Below, the champion per wavelength with its layer stack and rule checks. Further down, the implosion plays back, the physicist types a hypothesis, and every dot is one MULTI run you can click.
 
 ## 6. Tech stack and architecture (30 s)
 Claude is the planner, but it can only write a plan in a fixed JSON schema, and a guard checks every design against the organisers' rules before MULTI starts. 15,500 runs so far. On top runs the Autopilot: memory of all runs, a Gaussian-process surrogate, and Claude as critic. After CMA-ES had converged at 1.16, it reached 1.23 in 12 rounds.
