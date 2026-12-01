@@ -1,0 +1,28 @@
+# --- secrets and local tool config (contains an API key) ---
+.claude/
+.env
+*.key
+
+# --- third-party / organiser material: not ours to redistribute ---
+multi/
+MULTI-IFE*
+DocPipline/
+
+# --- environment and caches ---
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# --- raw MULTI output folders (fort.* files up to 130 MB each) ---
+runs/*/
+!runs/logs/
+runs/*.tar.gz
+fort.*
+
+# --- local campaign launchers (machine-specific paths) ---
+cockpit/c*.sh
+
+# --- superseded deck versions ---
+demo/*_v1.*
+demo/*_fusionfinish_*

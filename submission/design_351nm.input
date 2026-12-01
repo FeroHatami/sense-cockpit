@@ -1,0 +1,177 @@
+!-----------------------------------------------------------------------------+
+!  Marvel Fusion hackathon - direct-drive compression of a solid DT sphere
+!  wavelength 351 nm, energy budget 1.0 MJ, zoning: score
+!  R_DT = 573.215 um, layers: Au 12.384 um, Al 21.702 um
+!  table energy = 0.99447 MJ, peak = 327.00 TW
+!  SUBMISSION design for 351 nm.  Verified with the scoring zoning (400 uniform DT cells,
+!  ablator cells <= 0.15 um), t_exit = 100 ns, standard gfortran build of m150304:
+!  rho_bar*R = 1.2275 g/cm2 at t = 15.976 ns (R = 61.93 um, 100 % of the DT mass)
+!  laser energy reported by MULTI = 0.99532 MJ, peak power of table = 327.00 TW
+!-----------------------------------------------------------------------------+
+&parameters
+!--problem definition (general)
+   igeo        = 3,               ! spherical
+   xmin        = 0.,
+   texit       = 1e-07,
+   nfuel       = 400,
+!--boundary conditions
+   iright      = 0,               ! free outer boundary
+   ileft       = 1,               ! symmetric centre
+   alphal      = 0.,
+   alphar      = 0.,
+   betal       = 0.,
+   betar       = 0.,              ! no radiation bath
+   itype       = 2,
+   tau         = 0.,
+   trad        = 0.,
+!--modeling options
+   iradia      = 1,               ! multigroup radiation diffusion
+   ihydro      = 1,
+   iheation    = 1,
+   model       = 0,               ! classical collisions (Spitzer-Haerm)
+   fheat       = 8.0,
+   fei         = 2.0,
+   flaser      = 26.0,
+   zmin        = 0.1,
+   flf         = 0.06,
+   inegpre     = 1,
+!--numerical options
+   nsplit      = 5,
+   dtmin       = 1e-18,
+   dtmax       = 100e-12,
+   dtinit      = 1e-12,
+   dtrvar      = 0.1,
+   dttevar     = 1.e12,
+   dttivar     = 1.e12,
+   dtbreak     = 2.,
+   dtfactor    = 2.,
+   nexit       = 2000000,
+   iwctrl      = 0,               ! equal energy partition (robust)
+!--output control
+   dt_aout     = 1000000.,
+   ns_aout     = 100000000,
+   dt_bout     = 2e-10,
+   ns_bout     = 3,
+   irad_left   = 1,
+   irad_right  = 100000,
+   nreduce     = 1,
+/
+&layer
+   nc          = 400,
+   thick       = 0.0573215,              ! solid DT sphere radius (cm)
+   r0          = 0.25,
+   te0         = 0.00001,
+   ti0         = 0.00001,
+   zonpar      = 1.0,                 ! uniform
+   material    = 'DT',
+/
+&layer
+   nc          = 83,
+   thick       = 0.0012384,
+   r0          = 19.3,
+   te0         = 0.00001,
+   ti0         = 0.00001,
+   zonpar      = 1.0,
+   material    = 'Au',
+/
+&layer
+   nc          = 145,
+   thick       = 0.0021702,
+   r0          = 2.7,
+   te0         = 0.00001,
+   ti0         = 0.00001,
+   zonpar      = 1.0,
+   material    = 'Al',
+/
+&material
+   name        = 'DT',
+   zi          = 1.0,
+   ai          = 2.5,
+   eeos_id     = 52711,
+   eeos_file   = 'tables/DT',
+   ieos_id     = 52712,
+   ieos_file   = 'tables/DT',
+   z_id        = -1,
+   planck_id   = 10003000,
+   planck_file = 'tables/DT',
+   ross_id     = 10004000,
+   ross_file   = 'tables/DT',
+   eps_id      = -1,
+/
+&material
+   name        = 'Au',
+   zi          = 79.0,
+   ai          = 196.967,
+   eeos_id     = 27000304,
+   eeos_file   = 'tables/CPC88',
+   ieos_id     = 27000305,
+   ieos_file   = 'tables/CPC88',
+   z_id        = -1,
+   planck_id   = 2701,
+   planck_file = 'tables/CPC88',
+   ross_id     = 2702,
+   ross_file   = 'tables/CPC88',
+   eps_id      = 2703,
+   eps_file    = 'tables/CPC88',
+/
+&material
+   name        = 'Al',
+   zi          = 13.0,
+   ai          = 26.98,
+   eeos_id     = 10000304,
+   eeos_file   = 'tables/Al',
+   ieos_id     = 10000305,
+   ieos_file   = 'tables/Al',
+   z_id        = 10002000,
+   z_file      = 'tables/Al',
+   planck_id   = 10003000,
+   planck_file = 'tables/Al',
+   ross_id     = 10004000,
+   ross_file   = 'tables/Al',
+   eps_id      = -1,
+/
+&pulse_3d
+   pimax       = 1e19,            ! unit of power: 1 TW (erg/s)
+   pitime      = 1e-9,            ! unit of time: 1 ns
+   wl          = 3.51e-05,        ! wavelength (cm)
+   itype       = 4,               ! tabulated shape
+   nr          = 100,
+   rmax        = 0.21559185,       ! 3.55 * R0
+   fwhm        = 0.10809958,       ! 1.78 * R0
+   bexp        = 8.0,
+/
+&pulse_shape
+   ntab        = 71,
+   mtab        = 1,
+   expo        = 1,
+   ttab        = 0, 0.1, 0.2, 3.037882, 3.233936,
+                 3.428507, 3.621586, 3.813167, 4.003241, 4.1918,
+                 4.378837, 4.564343, 4.74831, 4.930728, 5.111589,
+                 5.290884, 5.468605, 5.644741, 5.819282, 5.99222,
+                 6.163545, 6.333245, 6.501311, 6.667732, 6.832496,
+                 6.995594, 7.157013, 7.316742, 7.474769, 7.631081,
+                 7.785665, 7.93851, 8.089601, 8.238924, 8.386467,
+                 8.532213, 8.67615, 8.81826, 8.958528, 9.096939,
+                 9.233475, 9.368119, 9.500853, 9.631658, 9.760516,
+                 9.887407, 10.012309, 10.135203, 10.256064, 10.374872,
+                 10.491601, 10.606226, 10.718723, 10.829062, 10.937216,
+                 11.043156, 11.146849, 11.248262, 11.444112, 11.630402,
+                 11.806793, 11.972901, 12.128281, 12.272414, 12.40468,
+                 12.52432, 12.630371, 12.761016, 12.877532, 14.9,
+                 15,
+   ptab        = 0, 22.646635, 4.551219, 4.551219, 4.555539,
+                 4.568402, 4.589703, 4.619398, 4.657496, 4.70406,
+                 4.759205, 4.8231, 4.895963, 4.978068, 5.069742,
+                 5.171368, 5.28339, 5.406313, 5.540709, 5.68722,
+                 5.846564, 6.019542, 6.207044, 6.410056, 6.629669,
+                 6.867093, 7.123661, 7.400848, 7.700283, 8.023765,
+                 8.373278, 8.751019, 9.159411, 9.601136, 10.079158,
+                 10.596758, 11.15757, 11.765615, 12.425356, 13.141739,
+                 13.920251, 14.766987, 15.688715, 16.692953, 17.78806,
+                 18.983331, 20.2891, 21.71686, 23.279393, 24.990909,
+                 26.8672, 28.925806, 31.186193, 33.669936, 36.400914,
+                 39.405506, 42.712784, 46.354691, 54.785417, 65.015384,
+                 77.411752, 92.382151, 110.35011, 131.70459, 156.70952,
+                 185.35627, 217.14219, 267.54368, 327, 327,
+                 0,
+/

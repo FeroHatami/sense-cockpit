@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fusion Cockpit · Team Sense</title>
+<style>
+  :root { --bg:#0b0d12; --fg:#f4f6fa; --muted:#9aa3b2; --accent:#5eead4; --card:#151922; --line:#262c38; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #000; overflow: hidden; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px;
+    transform-origin: center center; overflow: hidden; background: var(--bg); color: var(--fg);
+    font: 400 32px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .slide { position: absolute; inset: 0; padding: 96px 120px; display: none;
+    flex-direction: column; justify-content: center; gap: 56px; }
+  .slide.active { display: flex; animation: fade .25s ease-out; }
+  @keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+  .slide > * { min-width: 0; }
+  .kicker { font-size: 26px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: 112px; line-height: 1.2; font-weight: 700; letter-spacing: -.02em; text-wrap: balance; }
+  h2 { font-size: 76px; line-height: 1.2; font-weight: 700; letter-spacing: -.015em; text-wrap: balance; }
+  .lead { font-size: 40px; color: var(--muted); max-width: 1300px; }
+  .row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 40px; }
+  .card { min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 24px;
+    padding: 44px; display: flex; flex-direction: column; gap: 16px; overflow-wrap: anywhere; }
+  .card h3 { font-size: 38px; line-height: 1.15; }
+  .card p { font-size: 30px; color: var(--muted); }
+  .num { font-size: 150px; line-height: 1.2; font-weight: 700; color: var(--accent);
+    white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .num.grey { color: var(--muted); }
+  .label { font-size: 28px; color: var(--muted); }
+  .label b { color: var(--fg); font-weight: 600; white-space: nowrap; }
+  .stat { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .media { flex: 1 1 0; min-height: 0; display: flex; justify-content: center; }
+  .media video, .media img { height: 100%; max-width: 100%; aspect-ratio: 16 / 9; object-fit: contain;
+    border-radius: 20px; background: #000; }
+  .flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px; }
+  .flow .card { padding: 40px 32px; }
+  .flow .card h3 { font-size: 34px; }
+  .flow .card p { font-size: 26px; }
+  .flow .card.hl { border-color: var(--accent); }
+  .flow .step { font-size: 24px; color: var(--accent); letter-spacing: .1em; }
+  .chart { display: flex; justify-content: center; }
+  #bar { position: absolute; left: 0; bottom: 0; height: 6px; width: 0; background: var(--accent); transition: width .2s; }
+  #clock { position: absolute; right: 32px; bottom: 24px; font-size: 24px; color: var(--muted);
+    font-variant-numeric: tabular-nums; display: none; }
+  @media print {
+    @page { size: 1920px 1080px; margin: 0; }
+    html, body { height: auto; overflow: visible; background: var(--bg); }
+    #stage { position: static; transform: none !important; height: auto; overflow: visible; }
+    .slide { display: flex !important; position: relative; width: 1920px; height: 1080px; animation: none;
+      break-after: page; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    #bar, #clock { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <section class="slide">
+    <div class="kicker">Team Sense · Marvel Fusion · AI for Science · 1 Dec 2026</div>
+    <h1>Fusion Cockpit</h1>
+    <p class="lead">A physicist states a hypothesis. Agents run unmodified MULTI-IFE and return a verdict.</p>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Problem</div>
+    <h2>Compress a frozen DT sphere as hard as possible</h2>
+    <div class="row">
+      <div class="stat"><div class="num grey">0.17</div><div class="label"><b>Flat full-power pulse.</b><br>One strong shock heats the fuel.</div></div>
+      <div class="stat"><div class="num grey">0.50</div><div class="label"><b>Random search,</b><br>best of 2,400 designs.</div></div>
+      <div class="stat"><div class="num">1.23</div><div class="label"><b>Shaped pulse + gold pusher.</b><br>Adiabat 2.4.</div></div>
+    </div>
+    <div class="label">Maximise volume-averaged ρR (g/cm²) with 1D MULTI-IFE · 351 / 527 / 1053 nm at 1.0 / 1.5 / 2.0 MJ · ≤ 330 TW · pulse in 0–15 ns</div>
+  </section>
+
+  <section class="slide" style="padding:64px 120px; gap:28px">
+    <div class="kicker">Approach · the physics</div>
+    <h2>Time the shocks, keep the fuel cold</h2>
+    <div class="media"><img style="aspect-ratio:auto; width:100%; height:auto; max-height:100%; background:transparent; border-radius:0" src="media/physics_351.png" alt="Radius-time diagram of the 351 nm champion with laser pulse, rho R over time and density at peak"></div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Solution · results</div>
+    <h2>Three verified designs</h2>
+    <div class="row">
+      <div class="stat"><div class="num">1.23</div><div class="label"><b>351 nm</b> · 1.00 of 1.0 MJ<br>R 573 µm · Au 12 + Al 22 µm</div></div>
+      <div class="stat"><div class="num grey">1.04</div><div class="label"><b>527 nm</b> · 1.50 of 1.5 MJ<br>R 653 µm · Au 17 + Al 22 µm</div></div>
+      <div class="stat"><div class="num grey">0.76</div><div class="label"><b>1053 nm</b> · 1.82 of 2.0 MJ<br>R 562 µm · Au/Al/Au/Al</div></div>
+    </div>
+    <div class="label">ρR in g/cm². Scoring zoning, 100 ns, unmodified MULTI-IFE, every rule check passes. <b>Robust:</b> 24/24 jittered copies run; a 2 % error in any one parameter costs at most 2.4 %.</div>
+  </section>
+
+  <section class="slide" style="padding:64px 120px; gap:32px">
+    <div class="kicker">Solution · the cockpit</div>
+    <div class="media"><img src="media/cockpit_top_v2.png" alt="Fusion Cockpit: champion cards, hypothesis box, logbook, run explorer"></div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Tech stack and architecture</div>
+    <h2>Agents propose, the guard decides</h2>
+    <div class="flow">
+      <div class="card"><div class="step">1</div><h3>Physicist</h3><p>Hypothesis in plain language</p></div>
+      <div class="card"><div class="step">2</div><h3>Planner</h3><p>Claude writes a plan in a fixed JSON schema</p></div>
+      <div class="card hl"><div class="step">3</div><h3>Guard</h3><p>Organisers' rules, checked before every run</p></div>
+      <div class="card"><div class="step">4</div><h3>MULTI-IFE</h3><p>Unmodified, parallel, 15,500 runs logged</p></div>
+      <div class="card"><div class="step">5</div><h3>Verdict</h3><p>Supported or refuted, kept in the logbook</p></div>
+    </div>
+    <div class="label"><b>Autopilot</b> (memory + Gaussian-process surrogate + Claude critic) took 351 nm from 1.16 to 1.23 in 12 rounds after CMA-ES had converged.<br><b>Stack:</b> MULTI-IFE (Fortran, gfortran) · Python, NumPy, SciPy · CMA-ES and a Gaussian-process surrogate in NumPy · Claude as planner and critic · local web UI</div>
+  </section>
+
+  <section class="slide" style="gap:40px">
+    <div class="kicker">Which wavelength is most efficient?</div>
+    <h2>More energy at longer wavelength does not pay</h2>
+    <div class="chart">
+<svg viewBox="0 0 1560 640" width="1560" height="640" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="rho R versus laser energy for 351, 527 and 1053 nm">
+<line x1="130" x2="1310" y1="550" y2="550" stroke="#262c38" stroke-width="2"/>
+<text x="110" y="559" fill="#9aa3b2" font-size="26" text-anchor="end">0.0</text>
+<line x1="130" x2="1310" y1="342" y2="342" stroke="#262c38" stroke-width="2"/>
+<text x="110" y="351" fill="#9aa3b2" font-size="26" text-anchor="end">0.5</text>
+<line x1="130" x2="1310" y1="134" y2="134" stroke="#262c38" stroke-width="2"/>
+<text x="110" y="143" fill="#9aa3b2" font-size="26" text-anchor="end">1.0</text>
+<text x="425" y="590" fill="#9aa3b2" font-size="26" text-anchor="middle">0.5 MJ</text>
+<text x="720" y="590" fill="#9aa3b2" font-size="26" text-anchor="middle">1.0 MJ</text>
+<text x="1015" y="590" fill="#9aa3b2" font-size="26" text-anchor="middle">1.5 MJ</text>
+<text x="1310" y="590" fill="#9aa3b2" font-size="26" text-anchor="middle">2.0 MJ</text>
+<text x="130" y="632" fill="#9aa3b2" font-size="26">laser energy · each champion target, pulse rescaled · ρR in g/cm²</text>
+<polyline fill="none" stroke="#6b7382" stroke-width="5" stroke-linejoin="round" points="415.8,441.0 558.3,381.4 705.7,332.9 866.3,284.7 1013.5,250.2 1203.6,232.1"/>
+<circle cx="415.8" cy="441.0" r="8" fill="#6b7382"/>
+<circle cx="558.3" cy="381.4" r="8" fill="#6b7382"/>
+<circle cx="705.7" cy="332.9" r="8" fill="#6b7382"/>
+<circle cx="866.3" cy="284.7" r="8" fill="#6b7382"/>
+<circle cx="1013.5" cy="250.2" r="8" fill="#6b7382"/>
+<circle cx="1203.6" cy="232.1" r="8" fill="#6b7382"/>
+<text x="1230" y="244" fill="#6b7382" font-size="36" font-weight="700">1053 nm</text>
+<polyline fill="none" stroke="#9aa3b2" stroke-width="5" stroke-linejoin="round" points="412.9,324.5 571.9,263.1 719.2,210.3 867.1,160.1 1014.1,124.2"/>
+<circle cx="412.9" cy="324.5" r="8" fill="#9aa3b2"/>
+<circle cx="571.9" cy="263.1" r="8" fill="#9aa3b2"/>
+<circle cx="719.2" cy="210.3" r="8" fill="#9aa3b2"/>
+<circle cx="867.1" cy="160.1" r="8" fill="#9aa3b2"/>
+<circle cx="1014.1" cy="124.2" r="8" fill="#9aa3b2"/>
+<text x="1040" y="136" fill="#9aa3b2" font-size="36" font-weight="700">527 nm</text>
+<polyline fill="none" stroke="#5eead4" stroke-width="8" stroke-linejoin="round" points="425.1,206.2 572.5,106.6 717.6,45.2"/>
+<circle cx="425.1" cy="206.2" r="11" fill="#5eead4"/>
+<circle cx="572.5" cy="106.6" r="11" fill="#5eead4"/>
+<circle cx="717.6" cy="45.2" r="11" fill="#5eead4"/>
+<text x="744" y="57" fill="#5eead4" font-size="36" font-weight="700">351 nm</text>
+</svg>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Next steps</div>
+    <h2>What scales next</h2>
+    <div class="row">
+      <div class="card"><h3>Parameters</h3><p>Free-form pulse tables, graded ablators, tungsten instead of gold.</p></div>
+      <div class="card"><h3>Compute</h3><p>Every run is one process: fan out on a cluster, the surrogate picks what to run.</p></div>
+      <div class="card"><h3>Autonomy</h3><p>Autopilot loop of memory, surrogate and critic; promotion stays behind the guard.</p></div>
+    </div>
+  </section>
+
+  <div id="bar" data-audit-skip></div>
+  <div id="clock" data-audit-skip>0:00</div>
+</div>
+
+<script>
+const stage = document.getElementById('stage');
+const slides = [...document.querySelectorAll('.slide')];
+const clock = document.getElementById('clock');
+let cur = 0, t0 = null;
+
+function fit() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+}
+function go(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, k) => {
+    const on = k === cur;
+    s.classList.toggle('active', on);
+    s.querySelectorAll('video').forEach(v => {
+      if (on && v.dataset.autoplay !== undefined) { v.currentTime = 0; v.play().catch(() => {}); }
+      else v.pause();
+    });
+  });
+  document.getElementById('bar').style.width = ((cur + 1) / slides.length * 100) + '%';
+  try { history.replaceState(null, '', '#' + (cur + 1)); } catch (e) {}
+}
+window.go = go;
+
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); if (t0 === null) t0 = Date.now(); go(cur + 1); }
+  else if (['ArrowLeft', 'PageUp'].includes(e.key)) go(cur - 1);
+  else if (e.key === 'f') document.documentElement.requestFullscreen?.();
+  else if (e.key === 'p') { const v = slides[cur].querySelector('video'); if (v) v.paused ? v.play() : v.pause(); }
+  else if (e.key === 'i') window.open('implosion.html', '_blank');
+  else if (e.key === 't') clock.style.display = clock.style.display === 'block' ? 'none' : 'block';
+});
+setInterval(() => {
+  if (t0 === null) return;
+  const s = Math.floor((Date.now() - t0) / 1000);
+  clock.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}, 500);
+addEventListener('resize', fit);
+fit();
+go((parseInt(location.hash.slice(1)) || 1) - 1);
+
+// Layout audit. Returns [] when every slide is clean.
+window.runAudit = function () {
+  const issues = [], S = stage.getBoundingClientRect(), keep = cur;
+  const name = el => el.tagName.toLowerCase() +
+    (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : '') +
+    ' "' + (el.textContent || '').trim().slice(0, 30) + '"';
+  slides.forEach((slide, i) => {
+    go(i);
+    const els = [slide, ...slide.querySelectorAll('*')].filter(e => !e.closest('[data-audit-skip]') && !(e.ownerSVGElement));
+    for (const el of els) {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      if (r.left < S.left - 1 || r.top < S.top - 1 || r.right > S.right + 1 || r.bottom > S.bottom + 1)
+        issues.push({ slide: i + 1, type: 'off-stage', el: name(el) });
+      if (el.clientWidth && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1))
+        issues.push({ slide: i + 1, type: 'content-overflow', el: name(el) });
+      const kids = [...el.children].filter(k => {
+        const cs = getComputedStyle(k);
+        return cs.position !== 'absolute' && cs.position !== 'fixed' && cs.display !== 'inline' &&
+          !k.closest('[data-audit-skip]') && k.getBoundingClientRect().width;
+      });
+      for (let a = 0; a < kids.length; a++) for (let b = a + 1; b < kids.length; b++) {
+        const A = kids[a].getBoundingClientRect(), B = kids[b].getBoundingClientRect();
+        if (Math.min(A.right, B.right) - Math.max(A.left, B.left) > 1 &&
+            Math.min(A.bottom, B.bottom) - Math.max(A.top, B.top) > 1)
+          issues.push({ slide: i + 1, type: 'overlap', el: name(kids[a]) + ' x ' + name(kids[b]) });
+      }
+    }
+    slide.querySelectorAll('video, img').forEach(m => {
+      const bad = m.tagName === 'IMG' ? (m.complete && !m.naturalWidth) : (!!m.error || m.networkState === 3);
+      if (bad) issues.push({ slide: i + 1, type: 'media-missing', el: m.getAttribute('src') });
+    });
+  });
+  go(keep);
+  return issues;
+};
+if (new URLSearchParams(location.search).has('audit'))
+  addEventListener('load', () => setTimeout(() => { const r = runAudit(); console.table(r); document.documentElement.dataset.audit = JSON.stringify(r); }, 600));
+</script>
+</body>
+</html>

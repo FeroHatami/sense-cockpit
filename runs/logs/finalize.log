@@ -1,0 +1,38 @@
+  cand fast 0.9966 -> score 1.0112  E 1.4427 MJ  tpk 16.35  527_AuAl_fine1  R612 Au15.6+Al25.8
+  cand fast 0.9926 -> score 1.0115  E 1.3693 MJ  tpk 16.75  527_AuAl_fine1  R656 Au13.6+Al30.2
+  cand fast 0.9893 -> score 1.0005  E 1.3532 MJ  tpk 16.52  527_AuAl_fine1  R624 Au16.1+Al23.4
+standard build: rhoR 1.01150 (O2 build 1.01150)  E 1.36930 MJ  t 46s
+    OK  E = 1.3693 MJ <= 1.5
+    OK  P max 321.0 TW <= 330
+    OK  pulse 0.0-14.81 ns in window
+    OK  table spacing >= 0.1 ns
+    OK  materials allowed
+    OK  fixed settings
+    OK  scoring zoning, 100 ns
+champion written: 527 1.0114999072028383
+  cand fast 0.6305 -> score 0.6452  E 1.9465 MJ  tpk 18.05  1053_AuAl_fine1  R608 Au13.5+Al26.1
+  cand fast 0.6255 -> score 0.6387  E 1.9390 MJ  tpk 17.60  1053_AuAl_fine1  R623 Au9.8+Al27.0
+  cand fast 0.6210 -> score 0.6258  E 1.8001 MJ  tpk 16.79  1053_AuAl_fine1  R555 Au10.8+Al24.6
+standard build: rhoR 0.64517 (O2 build 0.64517)  E 1.94650 MJ  t 41s
+    OK  E = 1.9465 MJ <= 2.0
+    OK  P max 312.4 TW <= 330
+    OK  pulse 0.0-15.00 ns in window
+    OK  table spacing >= 0.1 ns
+    OK  materials allowed
+    OK  fixed settings
+    OK  scoring zoning, 100 ns
+champion written: 1053 0.6451697443270785
+{'wl': 351, 'e_cap_mj': 0.5, 'rhoR': 0.7602787520500278, 'laser_mj': 0.49942000000000003, 'absorbed_mj': 0.3577, 'alpha': 2.719}
+{'wl': 351, 'e_cap_mj': 0.75, 'rhoR': 0.9706720489607057, 'laser_mj': 0.74937, 'absorbed_mj': 0.48054, 'alpha': 2.6885}
+{'wl': 351, 'e_cap_mj': 1.0, 'rhoR': 1.1414433639299773, 'laser_mj': 0.99997, 'absorbed_mj': 0.5917, 'alpha': 2.707}
+{'wl': 527, 'e_cap_mj': 0.5, 'rhoR': 0.5466940206025638, 'laser_mj': 0.49978, 'absorbed_mj': 0.31539, 'alpha': 2.7716}
+{'wl': 527, 'e_cap_mj': 0.75, 'rhoR': 0.68867879389946, 'laser_mj': 0.74905, 'absorbed_mj': 0.42401, 'alpha': 2.732}
+{'wl': 527, 'e_cap_mj': 1.0, 'rhoR': 0.8231372352534114, 'laser_mj': 0.9988900000000001, 'absorbed_mj': 0.53428, 'alpha': 2.725}
+{'wl': 527, 'e_cap_mj': 1.25, 'rhoR': 0.949445097079256, 'laser_mj': 1.25, 'absorbed_mj': 0.6387200000000001, 'alpha': 2.7327}
+{'wl': 527, 'e_cap_mj': 1.5, 'rhoR': 1.008576306556116, 'laser_mj': 1.4328, 'absorbed_mj': 0.7058300000000001, 'alpha': 2.7409}
+{'wl': 1053, 'e_cap_mj': 0.5, 'rhoR': 0.30479084601342776, 'laser_mj': 0.49937000000000004, 'absorbed_mj': 0.19943, 'alpha': 2.2031}
+{'wl': 1053, 'e_cap_mj': 0.75, 'rhoR': 0.36215880309210036, 'laser_mj': 0.74816, 'absorbed_mj': 0.25883, 'alpha': 2.262}
+{'wl': 1053, 'e_cap_mj': 1.0, 'rhoR': 0.4216987478948655, 'laser_mj': 0.99773, 'absorbed_mj': 0.32268, 'alpha': 2.3008}
+{'wl': 1053, 'e_cap_mj': 1.25, 'rhoR': 0.4860997005696059, 'laser_mj': 1.2494, 'absorbed_mj': 0.38952000000000003, 'alpha': 2.3096}
+{'wl': 1053, 'e_cap_mj': 1.5, 'rhoR': 0.5419301970870201, 'laser_mj': 1.4996, 'absorbed_mj': 0.45606, 'alpha': 2.305}
+{'wl': 1053, 'e_cap_mj': 2.0, 'rhoR': 0.6305225591706338, 'laser_mj': 1.9483000000000001, 'absorbed_mj': 0.56577, 'alpha': 2.3331}

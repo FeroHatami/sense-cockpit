@@ -1,0 +1,118 @@
+{
+ "351": {
+  "score_zoning_rhoR": 1.2275130159672623,
+  "control_n200": 1.2135221385504813,
+  "one_at_a_time_2pct": {
+   "worst_rhoR": 1.1845557717153892,
+   "worst_param": "pulse_params.tc",
+   "worst_factor": 1.02,
+   "worst_loss_pct": 2.3869664932270385,
+   "sensitivity_pct_per_2pct": {
+    "pulse_params.tc": 2.3869664932270385,
+    "r_dt_um": 1.8103311398831812,
+    "layers.0.thick_um": 1.426204867414449,
+    "layers.1.thick_um": 1.1490956082853332,
+    "pulse_params.p_main": 0.6740494958435761,
+    "pulse_params.p_foot": 0.5372380036688496,
+    "pulse_params.q": 0.33628223920073586,
+    "pulse_params.t0": 0.028890832627515017
+   }
+  },
+  "joint_1pct_sigma": {
+   "n": 16,
+   "mean": 1.2050270815071582,
+   "min": 1.183170746282159,
+   "std": 0.009027842823765047,
+   "failed": 0
+  },
+  "stability_finite_runs": [
+   24,
+   24
+  ],
+  "convergence": {
+   "n800_d0.15": 1.2261268124509295,
+   "n400_d0.075": 1.237804239671529,
+   "n800_d0.075": 1.2469663270043119,
+   "n200_d0.15": 1.2135221385504813,
+   "n400_d0.15 (scoring)": 1.2275130159672623
+  }
+ },
+ "527": {
+  "score_zoning_rhoR": 1.0387199659938837,
+  "control_n200": 1.0235629682942402,
+  "one_at_a_time_2pct": {
+   "worst_rhoR": 1.015446093126302,
+   "worst_param": "layers.1.thick_um",
+   "worst_factor": 1.02,
+   "worst_loss_pct": 0.7930020349861677,
+   "sensitivity_pct_per_2pct": {
+    "layers.1.thick_um": 0.7930020349861677,
+    "layers.0.thick_um": 0.7810210199476475,
+    "pulse_params.tc": 0.7690378343959914,
+    "pulse_params.p_main": 0.49763786006509214,
+    "r_dt_um": 0.4929608827838661,
+    "pulse_params.p_foot": 0.3940692317099037,
+    "pulse_params.q": 0.06785904511138474,
+    "pulse_params.t0": 0.014547041476176137
+   }
+  },
+  "joint_1pct_sigma": {
+   "n": 16,
+   "mean": 1.0170755060207348,
+   "min": 1.0090638913746488,
+   "std": 0.0038150229553471455,
+   "failed": 0
+  },
+  "stability_finite_runs": [
+   24,
+   24
+  ],
+  "convergence": {
+   "n800_d0.15": 1.0413382609534447,
+   "n400_d0.075": 1.0397101963515334,
+   "n800_d0.075": 1.0535678846747307,
+   "n200_d0.15": 1.0235629682942402,
+   "n400_d0.15 (scoring)": 1.0387199659938837
+  }
+ },
+ "1053": {
+  "score_zoning_rhoR": 0.7626354728374931,
+  "control_n200": 0.7642396698550743,
+  "one_at_a_time_2pct": {
+   "worst_rhoR": 0.7515865020228215,
+   "worst_param": "r_dt_um",
+   "worst_factor": 0.98,
+   "worst_loss_pct": 1.6556544146226093,
+   "sensitivity_pct_per_2pct": {
+    "r_dt_um": 1.6556544146226093,
+    "pulse_params.tc": 1.0352018647664663,
+    "pulse_params.p_main": 0.7395912082634126,
+    "pulse_params.p_foot": 0.400872083746584,
+    "pulse_params.q": 0.3459932926185627,
+    "layers.0.thick_um": 0.22562400169745533,
+    "layers.2.thick_um": 0.21776625638165736,
+    "layers.3.thick_um": 0.18108450177686253,
+    "layers.1.thick_um": 0.12340086386933846,
+    "pulse_params.t0": 0.10766028458626398
+   }
+  },
+  "joint_1pct_sigma": {
+   "n": 16,
+   "mean": 0.7625446380004518,
+   "min": 0.7515529962221619,
+   "std": 0.005660620444829566,
+   "failed": 0
+  },
+  "stability_finite_runs": [
+   24,
+   24
+  ],
+  "convergence": {
+   "n800_d0.15": 0.7414833619517315,
+   "n400_d0.075": 0.7160168253219861,
+   "n800_d0.075": 0.7311888000730352,
+   "n200_d0.15": 0.7642396698550743,
+   "n400_d0.15 (scoring)": 0.7626354728374931
+  }
+ }
+}

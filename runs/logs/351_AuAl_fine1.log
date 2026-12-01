@@ -1,0 +1,45 @@
+[351_AuAl_fine1] r0 gen   1 evals    24 gen-best  0.9462 best  0.9462 sigma 0.180
+[351_AuAl_fine1] r0 gen   2 evals    48 gen-best  0.8664 best  0.9462 sigma 0.180
+[351_AuAl_fine1] r0 gen   3 evals    72 gen-best  0.8885 best  0.9462 sigma 0.186
+[351_AuAl_fine1] r0 gen   4 evals    96 gen-best  0.8737 best  0.9462 sigma 0.187
+[351_AuAl_fine1] r0 gen   5 evals   120 gen-best  0.7875 best  0.9462 sigma 0.169
+[351_AuAl_fine1] r0 gen   6 evals   144 gen-best  0.8543 best  0.9462 sigma 0.153
+[351_AuAl_fine1] r0 gen   7 evals   168 gen-best  1.0342 best  1.0342 sigma 0.142
+[351_AuAl_fine1] r0 gen   8 evals   192 gen-best  0.9369 best  1.0342 sigma 0.135
+[351_AuAl_fine1] r0 gen   9 evals   216 gen-best  1.0077 best  1.0342 sigma 0.123
+[351_AuAl_fine1] r0 gen  10 evals   240 gen-best  1.0885 best  1.0885 sigma 0.126
+[351_AuAl_fine1] r0 gen  11 evals   264 gen-best  1.1040 best  1.1040 sigma 0.125
+[351_AuAl_fine1] r0 gen  12 evals   288 gen-best  0.9096 best  1.1040 sigma 0.119
+[351_AuAl_fine1] r0 gen  13 evals   312 gen-best  0.9959 best  1.1040 sigma 0.105
+[351_AuAl_fine1] r0 gen  14 evals   336 gen-best  1.0966 best  1.1040 sigma 0.104
+[351_AuAl_fine1] r0 gen  15 evals   360 gen-best  1.0941 best  1.1040 sigma 0.091
+[351_AuAl_fine1] r0 gen  16 evals   384 gen-best  1.1195 best  1.1195 sigma 0.086
+[351_AuAl_fine1] r0 gen  17 evals   408 gen-best  1.1086 best  1.1195 sigma 0.085
+[351_AuAl_fine1] r0 gen  18 evals   432 gen-best  1.1061 best  1.1195 sigma 0.080
+[351_AuAl_fine1] r0 gen  19 evals   456 gen-best  1.0821 best  1.1195 sigma 0.075
+[351_AuAl_fine1] r0 gen  20 evals   480 gen-best  1.1018 best  1.1195 sigma 0.086
+[351_AuAl_fine1] r0 gen  21 evals   504 gen-best  1.1099 best  1.1195 sigma 0.083
+[351_AuAl_fine1] r0 gen  22 evals   528 gen-best  1.0835 best  1.1195 sigma 0.083
+[351_AuAl_fine1] r0 gen  23 evals   552 gen-best  1.1220 best  1.1220 sigma 0.088
+[351_AuAl_fine1] r0 gen  24 evals   576 gen-best  1.1286 best  1.1286 sigma 0.080
+[351_AuAl_fine1] r0 gen  25 evals   600 gen-best  1.1033 best  1.1286 sigma 0.071
+[351_AuAl_fine1] r0 gen  26 evals   624 gen-best  1.0990 best  1.1286 sigma 0.068
+[351_AuAl_fine1] r0 gen  27 evals   648 gen-best  1.1093 best  1.1286 sigma 0.065
+[351_AuAl_fine1] r0 gen  28 evals   672 gen-best  1.1300 best  1.1300 sigma 0.063
+[351_AuAl_fine1] r0 gen  29 evals   696 gen-best  1.1174 best  1.1300 sigma 0.059
+[351_AuAl_fine1] r0 gen  30 evals   720 gen-best  1.1106 best  1.1300 sigma 0.057
+BEST 1.1299584582656093
+{"wavelength_nm": 351, "r_dt_um": 574.351, "layers": [{"material": "Au", "thick_um": 11.923}, {"material": "Al", "thick_um": 26.849}], "pulse_params": {"shape": "kidder", "p_foot": 4.721839417590672, "t0": 2.448925166038643, "tc": 14.224982831853957, "q": 2.553446818396191, "p_main": 280.1584356393286, "p_picket": 15.759005831261558, "e_frac": 0.8779968575956487}, "_x": [0.515633, 0.641552, 0.288324, 0.718404, 0.708157, 0.94467, 0.391739, 0.82571, 0.671879, 0.525321], "_family": "kidder", "pulse": {"t_ns": [0.0, 0.1, 0.2, 2.448925, 2.658517, 2.866523, 3.072935, 3.277745, 3.480944, 3.682524, 3.882477, 4.080792, 4.277462, 4.472477, 4.665827, 4.857503, 5.047495, 5.235794, 5.422388, 5.607268, 5.790423, 5.971841, 6.151513, 6.329425, 6.505568, 6.679928, 6.852493, 7.023252, 7.19219, 7.359296, 7.524555, 7.687954, 7.849478, 8.009113, 8.166844, 8.322655, 8.47653, 8.628453, 8.778408, 8.926376, 9.07234, 9.216282, 9.358181, 9.498019, 9.635775, 9.771428, 9.904955, 10.036335, 10.165542, 10.292554, 10.417343, 10.539884, 10.660148, 10.778107, 10.89373, 11.006984, 11.117838, 11.226254, 11.332197, 11.435627, 11.536503, 11.730414, 11.913544, 12.085452, 12.245625, 12.393458, 12.528222, 12.649006, 12.754631, 12.96803, 14.9, 15.0], "p_tw": [0.0, 15.759006, 4.721839, 4.721839, 4.725661, 4.737035, 4.755864, 4.782094, 4.815718, 4.856771, 4.905327, 4.961506, 5.025464, 5.097403, 5.177565, 5.266237, 5.36375, 5.470484, 5.586869, 5.713389, 5.850585, 5.999059, 6.159479, 6.332588, 6.519203, 6.720228, 6.936663, 7.169606, 7.42027, 7.689993, 7.980248, 8.29266, 8.629022, 8.991314, 9.381721, 9.802658, 10.256797, 10.747096, 11.276829, 11.849628, 12.469524, 13.14099, 13.869001, 14.659092, 15.517422, 16.450858, 17.467054, 18.574553, 19.782891, 21.102722, 22.545954, 24.125895, 25.857424, 27.757173, 29.843727, 32.13784, 34.662668, 37.444007, 40.510543, 43.894096, 47.629843, 56.316522, 66.924614, 79.863837, 95.582293, 114.520911, 137.01872, 163.139629, 192.386191, 280.158436, 280.158436, 0.0]}}
+))
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/queues.py", line 399, in put
+    self._writer.send_bytes(obj)
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/connection.py", line 427, in _send_bytes
+    self._send(header + buf)
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/connection.py", line 384, in _send
+    n = write(self._handle, buf)
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 6 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '

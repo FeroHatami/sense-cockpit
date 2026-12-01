@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Implosion Lab · Fusion Cockpit</title>
+<style>
+  :root { --bg:#0b0d12; --fg:#f4f6fa; --muted:#9aa3b2; --accent:#5eead4; --warm:#fbbf24; --card:#151922; --line:#262c38; --abl:#8b93a3; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--fg);
+    font: 400 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { display: grid; grid-template-rows: auto 1fr auto; min-height: 100vh; }
+  header { display: flex; align-items: center; gap: 24px; padding: 16px 28px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h1 { font-size: 22px; font-weight: 700; }
+  header .sub { color: var(--muted); font-size: 14px; }
+  .seg { display: flex; gap: 6px; margin-left: auto; }
+  .seg button, .ctl button { background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+  .seg button.on { border-color: var(--accent); color: var(--accent); }
+  main { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 20px; padding: 20px 28px; min-height: 0; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width: 0; }
+  .panel h2 { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .right { display: grid; grid-template-rows: 1.5fr 1fr; gap: 20px; min-height: 0; }
+  canvas { width: 100%; height: 100%; display: block; min-height: 0; }
+  .cv { flex: 1 1 0; min-height: 200px; position: relative; }
+  .readout { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .readout div { min-width: 0; }
+  .readout b { display: block; font-size: 26px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .readout span { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .ctl { display: flex; align-items: center; gap: 12px; padding: 14px 28px 20px; flex-wrap: wrap; }
+  .ctl input[type=range] { flex: 1 1 300px; accent-color: var(--accent); }
+  .ctl .t { font-variant-numeric: tabular-nums; min-width: 90px; color: var(--muted); }
+  .ctl label { color: var(--muted); font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  .phase { font-size: 15px; color: var(--fg); min-height: 21px; }
+  .phase em { color: var(--accent); font-style: normal; font-weight: 600; }
+  .legend { display: flex; gap: 16px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } .readout { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Implosion Lab</h1>
+  <div class="sub" id="sub">Real MULTI-IFE output of the verified champions · scoring zoning</div>
+  <div class="seg" id="seg"></div>
+</header>
+<main>
+  <section class="panel">
+    <h2>Target cross-section <span id="zoomlab" style="text-transform:none;letter-spacing:0"></span></h2>
+    <div class="phase" id="phase"></div>
+    <div class="cv"><canvas id="sphere"></canvas></div>
+    <div class="readout">
+      <div><span>time</span><b id="r_t">0.0 ns</b></div>
+      <div><span>laser power</span><b id="r_p">0 TW</b></div>
+      <div><span>fuel radius</span><b id="r_r">0 µm</b></div>
+      <div><span style="text-transform:none">ρR</span><b id="r_rr" style="color:var(--accent)">0.00</b></div>
+      <div><span>convergence</span><b id="r_c">1.0×</b></div>
+    </div>
+  </section>
+  <div class="right">
+    <section class="panel">
+      <h2>Radius <span style="text-transform:none">(µm)</span> vs time · every line is one shell</h2>
+      <div class="legend"><span><i style="background:var(--accent)"></i>DT fuel</span><span><i style="background:var(--abl)"></i>ablator</span><span><i style="background:var(--warm)"></i>laser power</span><span>click or drag to scrub</span></div>
+      <div class="cv"><canvas id="rt"></canvas></div>
+    </section>
+    <section class="panel">
+      <h2>Volume-averaged <span style="text-transform:none">ρR</span> (g/cm²) · all three wavelengths</h2>
+      <div class="cv"><canvas id="rr"></canvas></div>
+    </section>
+  </div>
+</main>
+<div class="ctl">
+  <button id="play">▶ Play</button>
+  <input type="range" id="slider" min="0" max="1000" value="0">
+  <div class="t" id="tlab">0.00 ns</div>
+  <label><input type="checkbox" id="follow" checked> follow the fuel</label>
+  <label>speed <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+  <span style="color:var(--muted);font-size:13px">keys: space play · ←/→ step · 1/2/3 wavelength · f follow</span>
+</div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const WLS = Object.keys(DATA).map(Number).sort((a, b) => a - b);
+const CSS = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C = { bg: CSS('--bg'), fg: CSS('--fg'), mut: CSS('--muted'), acc: CSS('--accent'), warm: CSS('--warm'), line: CSS('--line'), abl: CSS('--abl') };
+const WLCOL = { 351: '#5eead4', 527: '#a3e635', 1053: '#f87171' };
+const TMAX = 20;
+let wl = 351, t = 0, playing = false, follow = true, speed = 1, last = null;
+
+// ---------- helpers ----------
+function interp(xs, ys, x) {
+  if (x <= xs[0]) return ys[0];
+  if (x >= xs[xs.length - 1]) return ys[ys.length - 1];
+  let lo = 0, hi = xs.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; (xs[m] <= x ? lo = m : hi = m); }
+  const f = (x - xs[lo]) / (xs[hi] - xs[lo] || 1);
+  return ys[lo] + f * (ys[hi] - ys[lo]);
+}
+function power(d, x) {  // laser pulse is piecewise linear in its table; zero outside
+  const pt = d.pulse_t, pp = d.pulse_p;
+  if (x < pt[0] || x > pt[pt.length - 1]) return 0;
+  return interp(pt, pp, x);
+}
+function setup(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { g, w: r.width, h: r.height };
+}
+function fuelOuter(d, x) {  // outermost DT shell radius
+  let k = d.is_dt.lastIndexOf(true);
+  return interp(d.t, d.traj[k], x);
+}
+const fmt = (v, n) => v.toFixed(n);
+
+// ---------- wavelength buttons ----------
+const seg = document.getElementById('seg');
+WLS.forEach((w, i) => {
+  const b = document.createElement('button');
+  b.textContent = `${w} nm · ${fmt(DATA[w].rhoR, 2)}`;
+  b.onclick = () => selectWl(w);
+  b.dataset.wl = w; seg.appendChild(b);
+});
+function selectWl(w) {
+  wl = w;
+  [...seg.children].forEach(b => b.classList.toggle('on', +b.dataset.wl === w));
+  const d = DATA[w];
+  document.getElementById('sub').textContent =
+    `${w} nm · ${d.summary.split(';')[0]} · laser ${fmt(d.laser_mj, 2)} MJ, absorbed ${Math.round(100 * d.abs_mj / d.laser_mj)} % · adiabat ${fmt(d.alpha, 1)}`;
+  drawAll();
+}
+
+// ---------- sphere cross-section ----------
+function drawSphere() {
+  const { g, w, h } = setup(document.getElementById('sphere'));
+  const d = DATA[wl];
+  g.clearRect(0, 0, w, h);
+  const cx = w / 2, cy = h / 2, R = Math.min(w, h) / 2 - 18;
+  const r0 = d.traj[d.traj.length - 1][0];
+  const rf = fuelOuter(d, t);
+  const span = follow ? Math.min(r0 * 1.12, Math.max(rf * 1.9, 40)) : r0 * 1.12;
+  const s = R / span;
+  document.getElementById('zoomlab').textContent = `· field of view ${Math.round(2 * span)} µm`;
+  // laser glow
+  const P = power(d, t), pf = Math.min(1, P / 330);
+  const radii = d.traj.map(row => interp(d.t, row, t));
+  const init = d.traj.map(row => row[0]);
+  const front = Math.max(...radii.filter((r, k) => !(r > init[k] * 1.08)));  // outermost shell not yet blown off
+  if (pf > 0.002) {
+    const outer = Math.min(front * s, R * 1.2);
+    const gr = g.createRadialGradient(cx, cy, Math.max(outer * 0.9, 1), cx, cy, outer + 26 + 30 * pf);
+    gr.addColorStop(0, `rgba(251,191,36,${0.15 + 0.55 * pf})`); gr.addColorStop(1, 'rgba(251,191,36,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, outer + 26 + 30 * pf, 0, 2 * Math.PI); g.arc(cx, cy, Math.max(outer * 0.97, 0), 0, 2 * Math.PI, true); g.fill();
+    // incoming beams
+    g.strokeStyle = `rgba(251,191,36,${0.25 + 0.6 * pf})`; g.lineWidth = 1.5 + 2 * pf;
+    for (let a = 0; a < 24; a++) {
+      const th = a / 24 * 2 * Math.PI, ri = outer + 10, ro = Math.max(w, h);
+      g.beginPath(); g.moveTo(cx + ro * Math.cos(th), cy + ro * Math.sin(th)); g.lineTo(cx + ri * Math.cos(th), cy + ri * Math.sin(th)); g.stroke();
+    }
+  }
+  // shells: fill between consecutive shells; denser (closer) shells look brighter
+  for (let k = radii.length - 1; k >= 1; k--) {
+    const ro = radii[k] * s, ri = radii[k - 1] * s;
+    if (ro < 0.3) continue;
+    const comp = Math.max(1e-3, (init[k] - init[k - 1])) / Math.max(1e-3, radii[k] - radii[k - 1]);
+    const isFuel = d.is_dt[k];
+    const blown = !isFuel && radii[k] > init[k] * 1.08;  // ablated plasma moving outward
+    if (blown) continue;
+    const lum = Math.max(0.12, Math.min(1, 0.15 + 0.35 * Math.log10(1 + comp)));
+    g.fillStyle = isFuel ? `rgba(94,234,212,${lum})` : `rgba(139,147,163,${Math.min(1, lum)})`;
+    g.beginPath(); g.arc(cx, cy, Math.min(ro, R * 1.5), 0, 2 * Math.PI); g.arc(cx, cy, Math.max(ri, 0), 0, 2 * Math.PI, true); g.fill();
+  }
+  if (radii[0] * s > 0.3) { /* centre */ }
+  // shell outlines
+  g.lineWidth = 1;
+  radii.forEach((r, k) => {
+    const isFuel = d.is_dt[k]; if (!isFuel && r > init[k] * 1.08) return;
+    g.strokeStyle = isFuel ? 'rgba(94,234,212,.55)' : 'rgba(200,205,215,.35)';
+    g.beginPath(); g.arc(cx, cy, Math.min(r * s, R * 1.5), 0, 2 * Math.PI); g.stroke();
+  });
+  // scale bar
+  const nice = [10, 20, 50, 100, 200, 500].find(v => v * s > 60) || 500;
+  g.strokeStyle = C.mut; g.fillStyle = C.mut; g.lineWidth = 2; g.font = '13px system-ui';
+  g.beginPath(); g.moveTo(16, h - 16); g.lineTo(16 + nice * s, h - 16); g.stroke();
+  g.fillText(`${nice} µm`, 16, h - 24);
+  // readouts
+  const rr = interp(d.t, d.rhoR_t, t);
+  document.getElementById('r_t').textContent = `${fmt(t, 2)} ns`;
+  document.getElementById('r_p').textContent = `${Math.round(P)} TW`;
+  document.getElementById('r_r').textContent = `${Math.round(rf)} µm`;
+  document.getElementById('r_rr').textContent = fmt(rr, 2);
+  document.getElementById('r_c').textContent = `${fmt(init[d.is_dt.lastIndexOf(true)] / Math.max(rf, 1e-3), 1)}×`;
+  // narrative
+  let msg;
+  const tp = d.t_peak;
+  if (t < 0.5) msg = 'A short picket sets the first shock.';
+  else if (P < 20 && t < tp - 3) msg = '<em>Foot:</em> low power, the first shock crosses the cold fuel.';
+  else if (t < 15 && P >= 20) msg = '<em>Rise:</em> power climbs as the shell converges, compressing without strong heating.';
+  else if (Math.abs(t - tp) < 0.35) msg = `<em>Stagnation</em> at ${fmt(tp, 1)} ns: ρR ${fmt(d.rhoR, 2)} g/cm², ⟨ρ⟩ ${Math.round(d.rho_mean)} g/cm³.`;
+  else if (t < tp) msg = '<em>Coast:</em> the laser is off (15 ns limit); the shell keeps imploding on its momentum.';
+  else msg = 'Rebound: the compressed core expands again.';
+  document.getElementById('phase').innerHTML = msg;
+}
+
+// ---------- r-t diagram ----------
+let rtBox = null;
+function drawRT() {
+  const { g, w, h } = setup(document.getElementById('rt'));
+  const d = DATA[wl];
+  const L = 52, Rm = 48, T = 10, B = 30, pw = w - L - Rm, ph = h - T - B;
+  rtBox = { L, pw };
+  const r0 = d.traj[d.traj.length - 1][0] * 1.1;
+  const X = x => L + x / TMAX * pw, Y = r => T + ph - Math.min(r, r0 * 1.15) / r0 * ph;
+  g.clearRect(0, 0, w, h);
+  g.strokeStyle = C.line; g.fillStyle = C.mut; g.font = '12px system-ui'; g.lineWidth = 1;
+  for (let x = 0; x <= TMAX; x += 5) { g.beginPath(); g.moveTo(X(x), T); g.lineTo(X(x), T + ph); g.stroke(); g.fillText(`${x} ns`, X(x) - 12, h - 10); }
+  for (let r = 0; r <= r0; r += 200) { g.beginPath(); g.moveTo(L, Y(r)); g.lineTo(L + pw, Y(r)); g.stroke(); g.fillText(`${r}`, 8, Y(r) + 4); }
+  // 15 ns limit
+  g.setLineDash([5, 5]); g.strokeStyle = C.mut; g.beginPath(); g.moveTo(X(15), T); g.lineTo(X(15), T + ph); g.stroke(); g.setLineDash([]);
+  // pulse
+  const pmax = 360, YP = p => T + ph - p / pmax * ph * 0.55;
+  g.beginPath(); g.moveTo(X(0), YP(0));
+  for (let x = 0; x <= 15.2; x += 0.02) g.lineTo(X(x), YP(power(d, x)));
+  g.lineTo(X(15.2), YP(0)); g.closePath(); g.fillStyle = 'rgba(251,191,36,.16)'; g.fill();
+  g.strokeStyle = C.warm; g.lineWidth = 2; g.stroke();
+  g.fillStyle = C.warm; g.fillText('330 TW', L + pw + 6, YP(330) + 4);
+  // trajectories
+  g.save(); g.beginPath(); g.rect(L, T, pw, ph); g.clip();
+  d.traj.forEach((row, k) => {
+    g.strokeStyle = d.is_dt[k] ? 'rgba(94,234,212,.9)' : 'rgba(170,176,188,.5)'; g.lineWidth = d.is_dt[k] ? 1.3 : 1;
+    g.beginPath(); d.t.forEach((x, i) => { if (x > TMAX) return; i ? g.lineTo(X(x), Y(row[i])) : g.moveTo(X(x), Y(row[i])); }); g.stroke();
+  });
+  g.restore();
+  // cursor
+  g.strokeStyle = C.fg; g.lineWidth = 2; g.beginPath(); g.moveTo(X(t), T); g.lineTo(X(t), T + ph); g.stroke();
+  g.fillStyle = C.fg; g.beginPath(); g.arc(X(t), Y(fuelOuter(d, t)), 5, 0, 2 * Math.PI); g.fill();
+}
+
+// ---------- rho R (t), all wavelengths ----------
+function drawRR() {
+  const { g, w, h } = setup(document.getElementById('rr'));
+  const L = 52, Rm = 110, T = 10, B = 30, pw = w - L - Rm, ph = h - T - B;
+  const X = x => L + x / TMAX * pw, Y = v => T + ph - v / 1.35 * ph;
+  g.clearRect(0, 0, w, h);
+  g.strokeStyle = C.line; g.fillStyle = C.mut; g.font = '12px system-ui'; g.lineWidth = 1;
+  for (let x = 0; x <= TMAX; x += 5) { g.beginPath(); g.moveTo(X(x), T); g.lineTo(X(x), T + ph); g.stroke(); g.fillText(`${x} ns`, X(x) - 12, h - 10); }
+  for (const v of [0, 0.5, 1.0]) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(L + pw, Y(v)); g.stroke(); g.fillText(v.toFixed(1), 18, Y(v) + 4); }
+  WLS.forEach(w2 => {
+    const d = DATA[w2], on = w2 === wl;
+    g.strokeStyle = WLCOL[w2]; g.globalAlpha = on ? 1 : 0.4; g.lineWidth = on ? 3 : 1.6;
+    g.beginPath(); d.t.forEach((x, i) => { if (x > TMAX) return; i ? g.lineTo(X(x), Y(d.rhoR_t[i])) : g.moveTo(X(x), Y(d.rhoR_t[i])); }); g.stroke();
+    g.fillStyle = WLCOL[w2]; g.font = `${on ? 700 : 400} 13px system-ui`;
+    g.fillText(`${w2} nm · ${d.rhoR.toFixed(2)}`, L + pw + 8, Y(d.rhoR) + 4);
+    g.globalAlpha = 1;
+  });
+  const d = DATA[wl];
+  g.strokeStyle = C.fg; g.lineWidth = 2; g.beginPath(); g.moveTo(X(t), T); g.lineTo(X(t), T + ph); g.stroke();
+  g.fillStyle = C.fg; g.beginPath(); g.arc(X(t), Y(interp(d.t, d.rhoR_t, t)), 5, 0, 2 * Math.PI); g.fill();
+}
+
+function drawAll() {
+  drawSphere(); drawRT(); drawRR();
+  document.getElementById('slider').value = Math.round(t / TMAX * 1000);
+  document.getElementById('tlab').textContent = `${t.toFixed(2)} ns`;
+}
+
+// ---------- animation and controls ----------
+function tick(ts) {
+  if (!playing) { last = null; return; }
+  if (last !== null) {
+    const dtw = (ts - last) / 1000;
+    // slow down near stagnation so the compression is visible
+    const d = DATA[wl], near = Math.abs(t - d.t_peak) < 1.2;
+    t += dtw * speed * (near ? 0.6 : 2.2);
+    if (t >= TMAX) { t = TMAX; setPlay(false); }
+  }
+  last = ts; drawAll(); requestAnimationFrame(tick);
+}
+function setPlay(p) {
+  playing = p; document.getElementById('play').textContent = p ? '❚❚ Pause' : '▶ Play';
+  if (p) { if (t >= TMAX) t = 0; requestAnimationFrame(tick); }
+}
+document.getElementById('play').onclick = () => setPlay(!playing);
+document.getElementById('slider').oninput = e => { t = e.target.value / 1000 * TMAX; setPlay(false); drawAll(); };
+document.getElementById('follow').onchange = e => { follow = e.target.checked; drawAll(); };
+document.getElementById('speed').onchange = e => { speed = +e.target.value; };
+const rtc = document.getElementById('rt');
+function scrub(e) {
+  if (!rtBox) return; const r = rtc.getBoundingClientRect();
+  t = Math.max(0, Math.min(TMAX, (e.clientX - r.left - rtBox.L) / rtBox.pw * TMAX)); setPlay(false); drawAll();
+}
+let drag = false;
+rtc.addEventListener('pointerdown', e => { drag = true; scrub(e); });
+addEventListener('pointerup', () => drag = false);
+rtc.addEventListener('pointermove', e => { if (drag) scrub(e); });
+addEventListener('keydown', e => {
+  if (e.key === ' ') { e.preventDefault(); setPlay(!playing); }
+  else if (e.key === 'ArrowRight') { t = Math.min(TMAX, t + 0.1); drawAll(); }
+  else if (e.key === 'ArrowLeft') { t = Math.max(0, t - 0.1); drawAll(); }
+  else if (['1', '2', '3'].includes(e.key)) selectWl(WLS[+e.key - 1]);
+  else if (e.key === 'f') { follow = !follow; document.getElementById('follow').checked = follow; drawAll(); }
+});
+addEventListener('resize', drawAll);
+const hashWl = parseInt(location.hash.slice(1)); t = 0;
+selectWl(WLS.includes(hashWl) ? hashWl : 351);
+if (new URLSearchParams(location.search).has('t')) { t = +new URLSearchParams(location.search).get('t'); drawAll(); }
+</script>
+</body>
+</html>

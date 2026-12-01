@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fusion Cockpit</title>
+<style>
+:root{
+  --bg:#f3f5f6; --card:#ffffff; --ink:#111417; --mute:#5d6770; --line:#d5dbe0; --soft:#e6ebee;
+  --blue:#2f7fb5; --blue-soft:#8bb9d9; --orange:#e8622c; --green:#1f8a5b; --red:#c23b3b; --violet:#7b61c9;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif}
+header{background:#000;color:#fff;padding:12px 22px;display:flex;align-items:center;gap:18px;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0;font-weight:600;letter-spacing:.2px}
+header .sub{color:#aab4bc;font-size:13px}
+header .sp{flex:1}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;background:#22282d;color:#dfe6ea;white-space:nowrap}
+.badge.ok{background:#12412e;color:#8fe0b7}.badge.warn{background:#4a2f12;color:#ffc98a}
+main{padding:16px 22px 60px;max-width:1720px;margin:0 auto}
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.card h2{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mute);font-weight:700}
+.champ{cursor:pointer;transition:box-shadow .15s,border-color .15s}
+.champ:hover,.champ.sel{border-color:var(--blue);box-shadow:0 0 0 2px rgba(47,127,181,.18)}
+.champ .wl{font-size:13px;color:var(--mute);font-weight:700;letter-spacing:.6px}
+.champ .big{font-size:40px;font-weight:700;line-height:1.05;margin:2px 0 2px;font-variant-numeric:tabular-nums}
+.champ .big small{font-size:15px;color:var(--mute);font-weight:600;margin-left:6px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:1px 12px;font-size:13px}
+.kv b{font-weight:600;font-variant-numeric:tabular-nums}.kv span{color:var(--mute)}
+.checks{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.chk{font-size:11.5px;padding:2px 7px;border-radius:6px;background:#e3f3ea;color:#16663f;font-weight:600}
+.chk.bad{background:#f8e0e0;color:#8f1f1f}
+textarea,select,button,input{font:inherit}
+textarea{width:100%;min-height:74px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical;background:#fbfcfc}
+textarea:focus,select:focus{outline:2px solid var(--blue-soft);border-color:var(--blue)}
+select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff}
+button{border:0;border-radius:8px;padding:7px 14px;background:#000;color:#fff;font-weight:600;cursor:pointer}
+button.ghost{background:var(--soft);color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
+.chip{font-size:12px;background:var(--soft);border-radius:999px;padding:4px 10px;cursor:pointer;color:#2b3237}
+.chip:hover{background:#d6dee3}
+.stream{margin-top:10px;max-height:520px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.ev{border-left:3px solid var(--line);padding:4px 0 4px 10px;font-size:13px}
+.ev.plan{border-color:var(--violet)}.ev.guard{border-color:var(--orange)}.ev.analysis{border-color:var(--green);background:#f2faf6;border-radius:0 8px 8px 0;padding:8px 10px}
+.ev.error{border-color:var(--red);color:var(--red);white-space:pre-wrap}
+.ev .t{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--mute);font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--soft);white-space:nowrap}
+th{color:var(--mute);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.click{cursor:pointer}tr.click:hover{background:#f1f6f9}
+.bar{height:8px;border-radius:4px;background:var(--blue-soft);min-width:2px}
+.bar.best{background:var(--orange)}.bar.ctrl{background:#9aa5ad}
+.tabs{display:flex;gap:4px;margin-bottom:8px}
+.tab{padding:5px 12px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;color:var(--mute)}
+.tab.on{background:#000;color:#fff}
+canvas{width:100%;display:block}
+.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.plot{border:1px solid var(--soft);border-radius:10px;padding:8px 8px 4px;min-width:0}
+.plot h3{margin:0 0 2px 4px;font-size:12.5px;font-weight:600}
+.plot .cap{font-size:11.5px;color:var(--mute);margin:0 0 2px 4px}
+.mono{font-family:var(--mono);font-size:12px}
+pre{margin:0;font-family:var(--mono);font-size:11.5px;background:#0f1316;color:#d7e0e6;border-radius:10px;padding:12px;overflow:auto;max-height:340px}
+.muted{color:var(--mute)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin:4px 0 0 4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.rules td:first-child{font-weight:600}
+.pill{font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px}
+.pill.F{background:#dfe5e9;color:#2b3237}.pill.R{background:#cfe3f1;color:#17527a}.pill.A{background:#fde3d3;color:#8a3c14}
+.verdict{font-weight:700}
+.log{border-top:1px solid var(--soft);padding:8px 0;font-size:13px}
+.log:first-child{border-top:0}
+.S{color:var(--green)}.Rf{color:var(--red)}.I{color:var(--mute)}
+@media (max-width:1100px){.g3,.g2,.plots{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Fusion Cockpit</h1>
+  <span class="sub">direct-drive compression of a solid DT sphere &middot; MULTI-IFE m150304 (unmodified)</span>
+  <span class="sp"></span>
+  <span class="badge" id="b-runs">0 runs</span>
+  <span class="badge" id="b-llm">planner</span>
+  <span class="badge ok">guard: parameter list enforced</span>
+</header>
+<main>
+  <div class="grid g3" id="champs"></div>
+
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card">
+      <h2>1 &middot; Physicist &rarr; 2 &middot; Agents</h2>
+      <textarea id="ask" placeholder="State an idea or hypothesis in plain language, e.g. &quot;A thicker beryllium ablator should keep absorption high during the main pulse&quot;"></textarea>
+      <div class="chips" id="chips"></div>
+      <div class="row" style="margin-top:6px">
+        <select id="ask-wl"><option>351</option><option>527</option><option>1053</option></select><span class="muted">nm</span>
+        <select id="ask-z"><option value="fast">coarse zoning (~2 s/run, exploratory)</option><option value="n200_d0.15" selected>near-scoring zoning (~12 s/run)</option><option value="score">scoring zoning (~25 s/run)</option></select>
+        <span style="flex:1"></span>
+        <button id="ask-go">Plan &amp; run</button>
+      </div>
+      <div class="stream" id="stream"></div>
+      <h2 style="margin-top:16px">Logbook &middot; research trail</h2>
+      <div id="logbook" style="max-height:420px;overflow:auto"></div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <h2 style="margin:0">3 &middot; MULTI-IFE &rarr; 4 &middot; Results</h2>
+        <span style="flex:1"></span>
+        <div class="tabs" id="tabs">
+          <div class="tab on" data-t="explore">Explorer</div><div class="tab" data-t="progress">Progress</div>
+          <div class="tab" data-t="auto">Autopilot</div><div class="tab" data-t="camp">Campaigns</div><div class="tab" data-t="top">Leaderboard</div>
+        </div>
+      </div>
+      <div id="t-explore">
+        <div class="row" style="margin:4px 0 6px">
+          <span class="muted">wavelength</span><select id="ex-wl"><option>351</option><option>527</option><option>1053</option></select>
+          <span class="muted">x-axis</span><select id="ex-x">
+            <option value="r_dt">DT radius (um)</option><option value="th">ablator thickness (um)</option>
+            <option value="t_peak">time of peak (ns)</option><option value="alpha">adiabat at peak</option>
+            <option value="abs">absorbed energy (MJ)</option><option value="laser">laser energy used (MJ)</option>
+            <option value="p_foot">foot power (TW)</option><option value="tc">Kidder collapse time (ns)</option>
+            <option value="rho">mean density at peak (g/cc)</option><option value="id">run number</option></select>
+          <span class="muted">fidelity</span><select id="ex-fid"><option value="fine">scoring-fidelity runs</option><option value="coarse">coarse exploration runs</option><option value="all">all runs</option></select>
+          <span class="muted" id="ex-n"></span>
+        </div>
+        <canvas id="c-explore" height="330"></canvas>
+        <div class="legend" id="ex-leg"></div>
+        <div class="muted" style="font-size:12px;margin:4px 0 0 4px">Every dot is one MULTI-IFE run. Click a dot to inspect it below.</div>
+      </div>
+      <div id="t-progress" style="display:none">
+        <canvas id="c-progress" height="360"></canvas>
+        <div class="legend"><span><i style="background:var(--violet)"></i>351 nm</span><span><i style="background:var(--green)"></i>527 nm</span><span><i style="background:var(--orange)"></i>1053 nm</span></div>
+        <div class="muted" style="font-size:12px;margin:4px 0 0 4px">Best &rho;R found so far versus number of runs (exploration zoning).</div>
+      </div>
+      <div id="t-auto" style="display:none">
+        <div class="row" style="margin:4px 0 6px">
+          <span class="muted">wavelength</span><select id="ap-wl"><option>351</option><option>527</option><option>1053</option></select>
+          <span class="muted">layers</span><select id="ap-layers"><option value="Au,Al">Au pusher + Al ablator</option><option value="Au,Al,Au,Al">Au pusher + Al ablator + Au coat + Al overcoat</option></select>
+          <span class="muted">rounds</span><select id="ap-rounds"><option>2</option><option selected>4</option><option>8</option></select>
+          <span style="flex:1"></span><span class="muted" id="ap-status"></span>
+          <button id="ap-go">Start autopilot</button>
+        </div>
+        <div class="muted" style="font-size:12px;margin:0 0 6px 4px">Memory (all earlier runs) &rarr; surrogate proposes 24 designs &rarr; guard &rarr; MULTI-IFE runs them &rarr; critic sets the next search radius. The surrogate only chooses what to run; every number is a real MULTI-IFE result.</div>
+        <div id="ap-table" style="max-height:330px;overflow:auto"></div>
+      </div>
+      <div id="t-camp" style="display:none;max-height:420px;overflow:auto"></div>
+      <div id="t-top" style="display:none;max-height:420px;overflow:auto"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="row"><h2 style="margin:0">Run inspector</h2><span class="muted" id="ins-title">select a champion card or a run</span>
+      <span style="flex:1"></span><button class="ghost" id="ins-deck" style="display:none">MULTI-IFE input deck</button></div>
+    <div class="grid" style="grid-template-columns:minmax(0,300px) minmax(0,1fr);margin-top:10px">
+      <div>
+        <div class="kv" id="ins-kv"></div>
+        <div class="checks" id="ins-chk"></div>
+      </div>
+      <div class="plots">
+        <div class="plot"><h3>Laser pulse</h3><div class="cap">incident power (TW) and absorbed fraction</div><canvas id="p-pulse" height="210"></canvas></div>
+        <div class="plot"><h3>Implosion diagram</h3><div class="cap">Lagrangian interfaces r(t): DT (blue), ablator (orange)</div><canvas id="p-rt" height="210"></canvas></div>
+        <div class="plot"><h3>Compression history</h3><div class="cap">objective &rho;R = 3M/(4&pi;R&sup2;) versus time</div><canvas id="p-rhor" height="210"></canvas></div>
+        <div class="plot"><h3>Profile at peak compression</h3><div class="cap">density (g/cm&sup3;, solid) and ion temperature (eV, dashed)</div><canvas id="p-prof" height="210"></canvas></div>
+      </div>
+    </div>
+    <pre id="deck" style="display:none;margin-top:12px"></pre>
+  </div>
+
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card">
+      <h2>Guard &middot; the parameter list</h2>
+      <table class="rules">
+        <tr><td>Wavelength / energy</td><td><span class="pill F">Fixed</span></td><td>351 nm 1.0 MJ &middot; 527 nm 1.5 MJ &middot; 1053 nm 2.0 MJ</td></tr>
+        <tr><td>Laser power</td><td><span class="pill F">Fixed</span></td><td>&le; 330 TW at any time, pulse inside 0&ndash;15 ns</td></tr>
+        <tr><td>Power history</td><td><span class="pill R">Range</span></td><td>any shape; table starts/ends at 0, spacing &ge; 0.1 ns</td></tr>
+        <tr><td>Target</td><td><span class="pill F">Fixed</span></td><td>solid cryogenic DT sphere + ablator layers, no gaps</td></tr>
+        <tr><td>Radius, thicknesses</td><td><span class="pill R">Range</span></td><td>free</td></tr>
+        <tr><td>Ablator materials</td><td><span class="pill R">Range</span></td><td>MULTI tables only; no CH, no HDC</td></tr>
+        <tr><td>Physics</td><td><span class="pill F">Fixed</span></td><td>igeo 3, Spitzer&ndash;H&auml;rm flf 0.06, model 0, zmin 0.1, iradia 1</td></tr>
+        <tr><td>Laser absorption</td><td><span class="pill F">Fixed</span></td><td>3D ray tracing, 100 rays, SG-8, fwhm 1.78 R0, rmax 3.55 R0</td></tr>
+        <tr><td>Zoning</td><td><span class="pill A">Free</span></td><td>scoring: 400 DT cells, ablator cells &le; 0.15 &micro;m</td></tr>
+      </table>
+      <div class="muted" style="font-size:12.5px;margin-top:8px">Agents can only emit plans in a fixed JSON schema. Every design is checked against this list before MULTI-IFE is started; violations are rejected and shown in the stream.</div>
+    </div>
+    <div class="card">
+      <h2>Submission</h2>
+      <div id="sub"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const WL=[351,527,1053], WLCOL={351:'#7b61c9',527:'#1f8a5b',1053:'#e8622c'};
+const MATCOL={'Be':'#2f7fb5','Al':'#e8622c','Au+Al':'#b8860b','bare':'#5d6770','Au':'#8a6d00'};
+const fmt=(x,d=3)=>(x==null||isNaN(x))?'–':Number(x).toFixed(d);
+let STATE=null, RUNS=null, SEL=null, JOB=null;
+
+// ---------- tiny canvas plotter ----------
+function plot(cv,o){
+  if(!cv.dataset.h)cv.dataset.h=cv.getAttribute('height'); const dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=+cv.dataset.h;
+  cv.width=W*dpr; cv.height=H*dpr; cv.style.height=H+'px';
+  const g=cv.getContext('2d'); g.scale(dpr,dpr); g.clearRect(0,0,W,H);
+  const m={l:52,r:o.y2?48:14,t:10,b:34};
+  const pw=W-m.l-m.r, ph=H-m.t-m.b;
+  const all=o.series.filter(s=>!s.y2);
+  let xs=[],ys=[];
+  all.forEach(s=>{for(let i=0;i<s.x.length;i++){if(isFinite(s.x[i])&&isFinite(s.y[i])&&(!o.logy||s.y[i]>0)&&(!o.logx||s.x[i]>0)){xs.push(s.x[i]);ys.push(s.y[i]);}}});
+  if(!xs.length){g.fillStyle='#8a949c';g.font='13px sans-serif';g.fillText('no data yet',m.l+10,m.t+24);return null;}
+  let x0=o.xlim?o.xlim[0]:Math.min(...xs), x1=o.xlim?o.xlim[1]:Math.max(...xs);
+  let y0=o.ylim?o.ylim[0]:Math.min(...ys), y1=o.ylim?o.ylim[1]:Math.max(...ys);
+  if(x0==x1){x0-=1;x1+=1} if(y0==y1){y0-=1;y1+=1}
+  if(!o.ylim&&!o.logy){const p=(y1-y0)*0.06;y1+=p;if(y0>0&&y0-p<0)y0=0;else y0-=o.zero?0:p; if(o.zero)y0=0;}
+  const tx=v=>o.logx?Math.log10(v):v, ty=v=>o.logy?Math.log10(v):v;
+  const X=v=>m.l+(tx(v)-tx(x0))/(tx(x1)-tx(x0))*pw, Y=v=>m.t+ph-(ty(v)-ty(y0))/(ty(y1)-ty(y0))*ph;
+  // grid + ticks
+  g.strokeStyle='#e6ebee'; g.fillStyle='#5d6770'; g.font='11px -apple-system,sans-serif'; g.lineWidth=1;
+  const ticks=(a,b,log)=>{ if(log){const r=[];const dec=Math.log10(b/a);const ms=dec>2.5?[1]:(dec>1.2?[1,3]:[1,2,5]);for(let e=Math.floor(Math.log10(a));e<=Math.ceil(Math.log10(b));e++){ms.forEach(k=>{const v=k*Math.pow(10,e);if(v>=a*0.999&&v<=b*1.001)r.push(v);});}return r;}
+    const span=b-a, step0=Math.pow(10,Math.floor(Math.log10(span/5))); let step=step0; [1,2,5,10].some(k=>{step=k*step0;return span/step<=6});
+    const r=[];for(let v=Math.ceil(a/step)*step;v<=b+1e-9;v+=step)r.push(+v.toPrecision(10));return r;};
+  const tf=v=>Math.abs(v)>=1000?v.toFixed(0):(Math.abs(v)>=10?(+v.toFixed(1)).toString():(+v.toPrecision(3)).toString());
+  g.textAlign='center';
+  ticks(x0,x1,o.logx).forEach(v=>{const px=X(v);g.beginPath();g.moveTo(px,m.t);g.lineTo(px,m.t+ph);g.stroke();g.fillText(tf(v),px,m.t+ph+14);});
+  g.textAlign='right';
+  ticks(y0,y1,o.logy).forEach(v=>{const py=Y(v);g.beginPath();g.moveTo(m.l,py);g.lineTo(m.l+pw,py);g.stroke();g.fillText(tf(v),m.l-6,py+4);});
+  g.strokeStyle='#aeb7be';g.strokeRect(m.l,m.t,pw,ph);
+  g.textAlign='center';g.fillStyle='#3c444b';g.font='12px -apple-system,sans-serif';
+  if(o.xlabel)g.fillText(o.xlabel,m.l+pw/2,H-4);
+  if(o.ylabel){g.save();g.translate(12,m.t+ph/2);g.rotate(-Math.PI/2);g.fillText(o.ylabel,0,0);g.restore();}
+  // second axis
+  let Y2=null;
+  if(o.y2){const s2=o.series.filter(s=>s.y2);let a=o.y2.lim[0],b=o.y2.lim[1];Y2=v=>m.t+ph-(v-a)/(b-a)*ph;
+    g.textAlign='left';g.fillStyle='#5d6770';g.font='11px -apple-system,sans-serif';ticks(a,b,false).forEach(v=>g.fillText(tf(v),m.l+pw+6,Y2(v)+4));
+    g.save();g.translate(W-6,m.t+ph/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillStyle='#3c444b';g.font='12px -apple-system,sans-serif';g.fillText(o.y2.label,0,0);g.restore();}
+  g.save();g.beginPath();g.rect(m.l,m.t,pw,ph);g.clip();
+  (o.bands||[]).forEach(b=>{g.fillStyle=b.color;g.fillRect(X(b.x0),m.t,X(b.x1)-X(b.x0),ph);});
+  o.series.forEach(s=>{
+    const YY=s.y2?Y2:Y;
+    if(s.points){g.fillStyle=s.color;g.globalAlpha=s.alpha||0.55;const r=s.r||2.2;
+      for(let i=0;i<s.x.length;i++){if(!isFinite(s.x[i])||!isFinite(s.y[i])||(o.logx&&s.x[i]<=0))continue;g.beginPath();g.arc(X(s.x[i]),YY(s.y[i]),r,0,6.3);g.fill();}
+      g.globalAlpha=1;
+    }else{g.strokeStyle=s.color;g.lineWidth=s.width||1.6;g.setLineDash(s.dash||[]);g.beginPath();let st=false;
+      for(let i=0;i<s.x.length;i++){const vy=s.y[i];if(!isFinite(vy)||(o.logy&&!s.y2&&vy<=0)){st=false;continue;}const px=X(s.x[i]),py=YY(vy);if(!st){g.moveTo(px,py);st=true}else g.lineTo(px,py);}
+      g.stroke();g.setLineDash([]);
+      if(s.fill){g.lineTo(X(s.x[s.x.length-1]),m.t+ph);g.lineTo(X(s.x[0]),m.t+ph);g.closePath();g.fillStyle=s.fill;g.fill();}
+    }});
+  (o.marks||[]).forEach(k=>{g.strokeStyle=k.color||'#000';g.lineWidth=1.5;g.beginPath();g.arc(X(k.x),Y(k.y),6,0,6.3);g.stroke();
+    if(k.label){g.fillStyle='#111';g.font='600 11px sans-serif';g.textAlign='left';g.fillText(k.label,X(k.x)+9,Y(k.y)-6);}});
+  (o.vlines||[]).forEach(v=>{g.strokeStyle=v.color||'#999';g.setLineDash([4,3]);g.beginPath();g.moveTo(X(v.x),m.t);g.lineTo(X(v.x),m.t+ph);g.stroke();g.setLineDash([]);
+    if(v.label){g.fillStyle='#5d6770';g.font='11px sans-serif';g.textAlign='left';g.fillText(v.label,X(v.x)+4,m.t+12);}});
+  g.restore();
+  return {X,Y,m,pw,ph};
+}
+
+// ---------- champions ----------
+function renderChamps(){
+  const el=$('#champs'); el.innerHTML='';
+  WL.forEach(wl=>{
+    const w=STATE.wavelengths[wl]||{}, c=w.champion, d=document.createElement('div');
+    d.className='card champ'+(SEL&&SEL.champ==wl?' sel':'');
+    if(c){const r=c.result, ck=c.checks||{};
+      d.innerHTML=`<div class="wl">${wl} nm &middot; budget ${w.energy_mj.toFixed(1)} MJ</div>
+      <div class="big">${fmt(r.rhoR,3)}<small>g/cm&sup2; &nbsp;&rho;R</small></div>
+      <div class="kv">
+        <span>target</span><b>${c.summary.split(';')[0]}</b>
+        <span>mean density at peak</span><b>${fmt(r.rho_mean_peak,0)} g/cm&sup3; (&times;${fmt(r.rho_mean_peak/0.25,0)})</b>
+        <span>laser energy (MULTI)</span><b>${fmt(r.laser_mj,4)} MJ, absorbed ${fmt(100*r.absorbed_mj/r.laser_mj,0)} %</b>
+        <span>peak / adiabat</span><b>t = ${fmt(r.t_peak_ns,2)} ns, &alpha; = ${fmt(r.alpha_at_peak,2)}</b>
+      </div>
+      <div class="checks">${Object.entries(ck).map(([k,v])=>`<span class="chk ${v?'':'bad'}">${v?'&#10003;':'&#10007;'} ${k}</span>`).join('')}</div>`;
+    }else{
+      d.innerHTML=`<div class="wl">${wl} nm &middot; budget ${(w.energy_mj||0).toFixed(1)} MJ</div><div class="big">${fmt(w.best_any,3)}<small>g/cm&sup2; best so far (unverified)</small></div><div class="muted">${w.n||0} runs &middot; no verified champion yet</div>`;
+    }
+    d.onclick=()=>{ if(c) inspectChampion(wl); };
+    el.appendChild(d);
+  });
+}
+
+// ---------- explorer ----------
+async function loadRuns(){
+  const wl=$('#ex-wl').value;
+  RUNS=await (await fetch('/api/runs?wl='+wl)).json(); drawExplore(); renderTop();
+}
+let EXMAP=null;
+function drawExplore(){
+  if(!RUNS)return; const key=$('#ex-x').value, fid=$('#ex-fid').value, isFine=r=>r.zoning=='score'||/_d0\.15$/.test(r.zoning); let rows=RUNS.rows.filter(r=>r[key]!=null&&(fid=='all'||(fid=='fine')==isFine(r))); if(fid=='fine'&&rows.length<5&&!window._fidset){window._fidset=1;$('#ex-fid').value='coarse';return drawExplore();}
+  const groups={}; rows.forEach(r=>{(groups[r.mat]=groups[r.mat]||[]).push(r)});
+  const series=Object.entries(groups).map(([k,v])=>({x:v.map(r=>r[key]),y:v.map(r=>r.rhoR),points:true,color:MATCOL[k]||'#555',alpha:.45}));
+  const best=rows.reduce((a,r)=>(!a||r.rhoR>a.rhoR)?r:a,null); const marks=best&&best[key]!=null?[{x:best[key],y:best.rhoR,color:'#000',label:'best '+fmt(best.rhoR,3)}]:[];
+  const logx=['r_dt','th','p_foot'].includes(key);
+  EXMAP=plot($('#c-explore'),{series,xlabel:$('#ex-x').selectedOptions[0].text,ylabel:'ρR (g/cm²)',logx,zero:true,marks});
+  EXMAP&&(EXMAP.rows=rows,EXMAP.key=key,EXMAP.logx=logx);
+  $('#ex-n').textContent=rows.length+' runs shown';
+  $('#ex-leg').innerHTML=Object.keys(groups).map(k=>`<span><i style="background:${MATCOL[k]||'#555'}"></i>${k} ablator (${groups[k].length})</span>`).join('');
+}
+$('#c-explore').addEventListener('click',e=>{
+  if(!EXMAP)return; const rc=e.target.getBoundingClientRect(), px=e.clientX-rc.left, py=e.clientY-rc.top; let best=null,bd=400;
+  EXMAP.rows.forEach(r=>{const v=r[EXMAP.key]; if(EXMAP.logx&&v<=0)return; const dx=EXMAP.X(v)-px, dy=EXMAP.Y(r.rhoR)-py, d=dx*dx+dy*dy; if(d<bd){bd=d;best=r}});
+  if(best) inspectRun(best.id);
+});
+function drawProgress(){
+  const series=WL.map(wl=>{const c=(STATE.wavelengths[wl]||{}).curve||[];const x=[],y=[];c.forEach((p,i)=>{if(i>0){x.push(p[0]);y.push(c[i-1][1]);}x.push(p[0]);y.push(p[1]);});
+    const n=(STATE.wavelengths[wl]||{}).n||0; if(c.length){x.push(n);y.push(c[c.length-1][1]);} return {x,y,color:WLCOL[wl],width:2.2};});
+  plot($('#c-progress'),{series,xlabel:'number of MULTI-IFE runs (per wavelength)',ylabel:'best ρR so far (g/cm²)',zero:true,logx:true});
+}
+function renderCamp(){
+  const rows=STATE.campaigns; const mx=Math.max(...rows.map(r=>r.best),1e-9);
+  $('#t-camp').innerHTML=`<table><tr><th>campaign</th><th>&lambda;</th><th>source</th><th>ablator</th><th class="num">runs</th><th class="num">best &rho;R</th><th></th></tr>`+
+   rows.map(r=>`<tr class="click" data-id="${r.best_id}"><td class="mono">${r.tag}</td><td>${r.wl}</td><td>${r.src}</td><td>${r.mat}</td><td class="num">${r.n}</td><td class="num">${fmt(r.best,3)}</td><td style="width:120px"><div class="bar" style="width:${Math.round(100*r.best/mx)}%"></div></td></tr>`).join('')+'</table>';
+  $$('#t-camp tr.click').forEach(tr=>tr.onclick=()=>inspectRun(+tr.dataset.id));
+}
+function renderTop(){
+  if(!RUNS)return;
+  $('#t-top').innerHTML=`<table><tr><th>#</th><th>zoning</th><th>ablator</th><th class="num">R_DT</th><th class="num">&rho;R</th><th class="num">&rho; mean</th><th class="num">&alpha;</th><th class="num">t peak</th><th class="num">E laser</th><th>campaign</th></tr>`+
+   RUNS.top.map((r,i)=>`<tr class="click" data-id="${r.id}"><td>${i+1}</td><td>${r.zoning}</td><td>${r.layers}</td><td class="num">${fmt(r.r_dt,0)}</td><td class="num"><b>${fmt(r.rhoR,3)}</b></td><td class="num">${fmt(r.rho,0)}</td><td class="num">${fmt(r.alpha,2)}</td><td class="num">${fmt(r.t_peak,2)}</td><td class="num">${fmt(r.laser,3)}</td><td class="mono">${r.tag}</td></tr>`).join('')+'</table>';
+  $$('#t-top tr.click').forEach(tr=>tr.onclick=()=>inspectRun(+tr.dataset.id));
+}
+$$('#tabs .tab').forEach(t=>t.onclick=()=>{$$('#tabs .tab').forEach(x=>x.classList.toggle('on',x===t));
+  ['explore','progress','auto','camp','top'].forEach(k=>$('#t-'+k).style.display=(k==t.dataset.t?'':'none'));
+  if(t.dataset.t=='auto')loadAuto();  if(t.dataset.t=='progress')drawProgress(); if(t.dataset.t=='explore')drawExplore();});
+$('#ex-wl').onchange=loadRuns; $('#ex-x').onchange=drawExplore; $('#ex-fid').onchange=drawExplore;
+
+// ---------- autopilot ----------
+async function loadAuto(){
+  const s=await (await fetch('/api/autopilot')).json();
+  $('#ap-status').textContent=s.running?'running …':''; $('#ap-go').disabled=s.running;
+  const rows=s.rounds.slice().reverse();
+  $('#ap-table').innerHTML=rows.length?`<table><tr><th>&lambda;</th><th>layers</th><th class="num">round</th><th class="num">best before</th><th class="num">best in round</th><th class="num">surrogate R&sup2;</th><th class="num">error on new runs</th><th class="num">radius</th><th>critic</th></tr>`+
+    rows.map(r=>`<tr><td>${r.wavelength_nm}</td><td>${(r.layers||[]).join('+')}</td><td class="num">${r.round}</td><td class="num">${fmt(r.best_before,4)}</td><td class="num">${r.improved?'<b>'+fmt(r.best_this_round,4)+'</b>':fmt(r.best_this_round,4)}</td><td class="num">${fmt(r.surrogate_cv_r2,2)}</td><td class="num">${r.mean_abs_error_on_new_runs==null?'':fmt(r.mean_abs_error_on_new_runs,3)}</td><td class="num">${fmt(r.radius,3)}</td><td class="muted" style="font-size:12px">${esc((r.critic||'')+': '+(r.note||''))}</td></tr>`).join('')+'</table>':'<div class="muted">No autopilot rounds yet.</div>';
+}
+$('#ap-go').onclick=async()=>{const r=await (await fetch('/api/autopilot',{method:'POST',body:JSON.stringify({wl:+$('#ap-wl').value,layers:$('#ap-layers').value,rounds:+$('#ap-rounds').value})})).json(); if(r.error)alert(r.error); loadAuto();};
+setInterval(()=>{if($('#t-auto').style.display!='none')loadAuto();},5000);
+
+// ---------- inspector ----------
+async function inspectChampion(wl){ SEL={champ:wl}; renderChamps(); $('#ins-title').textContent=`loading champion ${wl} nm …`;
+  const d=await (await fetch('/api/champion_detail?wl='+wl)).json(); showDetail(d,`champion ${wl} nm · scoring zoning (400 DT cells)`); }
+async function inspectRun(id){ SEL={run:id}; renderChamps(); $('#ins-title').textContent=`re-running #${id} with profile output …`;
+  const d=await (await fetch('/api/detail?id='+id)).json(); showDetail(d,`run #${id} · ${d.meta&&d.meta.tag||''} · near-scoring zoning`); SEL.id=id;
+  $('#ins-deck').style.display=''; $('#ins-deck').onclick=async()=>{const t=await (await fetch('/api/deck?id='+id)).text(); const p=$('#deck'); p.textContent=t; p.style.display=p.style.display=='none'?'':'none';};
+  document.querySelector('#ins-title').scrollIntoView({behavior:'smooth',block:'start'}); }
+function showDetail(d,title){
+  if(d.error){$('#ins-title').textContent=d.error;return;}
+  const r=d.result, pr=r.profiles, D=d.design; $('#ins-title').textContent=title; $('#deck').style.display='none';
+  const lay=(D.layers||[]).map(l=>`${l.material} ${fmt(l.thick_um,1)} µm`).join(' + ')||'none';
+  const I=d.intensity_peak_w_cm2;
+  $('#ins-kv').innerHTML=[
+   ['ρR (objective)',`<b style="font-size:20px">${fmt(r.rhoR,4)}</b> g/cm²`],['wavelength',D.wavelength_nm+' nm'],['DT sphere radius',fmt(D.r_dt_um,1)+' µm'],
+   ['ablator',lay],['DT mass',fmt(r.m_dt_mg,4)+' mg'],['peak at',fmt(r.t_peak_ns,3)+' ns'],['radius at peak',fmt(r.R_peak_um,1)+' µm ('+fmt(100*r.mass_frac_peak,0)+' % of DT)'],
+   ['mean density',fmt(r.rho_mean_peak,1)+' g/cm³'],['max density',fmt(r.rho_max,1)+' g/cm³'],['convergence',fmt(r.r_conv,1)],['adiabat α',fmt(r.alpha_at_peak,2)],
+   ['laser energy',fmt(r.laser_mj,4)+' MJ'],['absorbed',fmt(r.absorbed_mj,3)+' MJ'],['peak power',fmt(Math.max(...d.pulse.p_tw),1)+' TW'],
+   ['peak intensity',(I/1e15).toFixed(2)+'×10¹⁵ W/cm²'],['implosion velocity',fmt(r.vimplo_max_km_s,0)+' km/s'],['fusion yield',r.fusion_mj!=null?r.fusion_mj.toExponential(2)+' MJ':'–']
+  ].map(([k,v])=>`<span>${k}</span><b>${v}</b>`).join('');
+  $('#ins-chk').innerHTML=(d.violations.length?d.violations.map(v=>`<span class="chk bad">&#10007; ${v}</span>`):['energy ≤ budget','P ≤ 330 TW','0–15 ns','materials','fixed physics'].map(v=>`<span class="chk">&#10003; ${v}</span>`)).join('');
+  if(!pr)return;
+  const tmax=Math.min(pr.t_ns[pr.t_ns.length-1],Math.max(r.t_peak_ns*1.25,16));
+  plot($('#p-pulse'),{series:[{x:d.pulse.t_ns,y:d.pulse.p_tw,color:'#111',width:2,fill:'rgba(139,185,217,.35)'},{x:pr.t_ns,y:pr.absorbed_frac.map((v,i)=>pr.t_ns[i]<=d.pulse.t_ns[d.pulse.t_ns.length-1]?v:NaN),color:'#e8622c',y2:true,width:1.5}],
+    xlabel:'time (ns)',ylabel:'power (TW)',xlim:[0,15],zero:true,y2:{lim:[0,1],label:'absorbed fraction'}});
+  const tr=pr.traj_um.map((y,i)=>({x:pr.t_ns,y,color:pr.traj_is_dt[i]?'rgba(47,127,181,.75)':'rgba(232,98,44,.7)',width:1}));
+  const rmax=Math.max(...pr.traj_um.map(y=>y[0]))*1.25;
+  plot($('#p-rt'),{series:tr,xlabel:'time (ns)',ylabel:'radius (µm)',xlim:[0,tmax],ylim:[0,rmax],vlines:[{x:r.t_peak_ns,label:'peak'},{x:15,label:'laser off',color:'#bbb'}]});
+  plot($('#p-rhor'),{series:[{x:pr.t_ns,y:pr.rhoR,color:'#7b61c9',width:2}],xlabel:'time (ns)',ylabel:'ρR (g/cm²)',xlim:[0,tmax],zero:true,marks:[{x:r.t_peak_ns,y:r.rhoR,label:fmt(r.rhoR,3)}]});
+  const pk=pr.peak, n=pk.xc_um.length, iDT=pk.is_dt.lastIndexOf(true), xcut=pk.xc_um[Math.min(n-1,iDT+Math.max(3,Math.round((n-iDT)*0.25)))];
+  const idx=pk.xc_um.map((x,i)=>i).filter(i=>pk.xc_um[i]<=xcut);
+  const tmaxv=Math.max(...idx.map(i=>pk.ti_ev[i]));
+  plot($('#p-prof'),{series:[{x:idx.map(i=>pk.xc_um[i]),y:idx.map(i=>pk.rho[i]),color:'#2f7fb5',width:2},{x:idx.map(i=>pk.xc_um[i]),y:idx.map(i=>pk.ti_ev[i]),color:'#e8622c',dash:[5,3],y2:true}],
+    xlabel:'radius (µm)',ylabel:'density (g/cm³)',zero:true,y2:{lim:[0,tmaxv*1.1||1],label:'T_i (eV)'},vlines:[{x:pk.xc_um[iDT],label:'DT / ablator'}]});
+}
+
+// ---------- agent ----------
+const CHIPS=['A thicker ablator keeps the critical surface large and should raise absorption in the main pulse',
+ 'A stronger foot launches the first shock faster — scan the foot power from half to double',
+ 'Is the sphere too big for the 15 ns window? Scan the DT radius',
+ 'Optimise the collapse time and exponent of the Kidder rise',
+ 'Does using less than the full energy budget cost compression?'];
+$('#chips').innerHTML=CHIPS.map(c=>`<span class="chip">${c}</span>`).join('');
+$$('#chips .chip').forEach(c=>c.onclick=()=>{$('#ask').value=c.textContent;});
+$('#ask-go').onclick=async()=>{
+  const text=$('#ask').value.trim(); if(!text)return; $('#ask-go').disabled=true; $('#stream').innerHTML='';
+  const r=await (await fetch('/api/ask',{method:'POST',body:JSON.stringify({text,wl:+$('#ask-wl').value,zoning:$('#ask-z').value})})).json();
+  JOB={id:r.job,seen:0,rows:[]}; pollJob();
+};
+async function pollJob(){
+  if(!JOB)return; const j=await (await fetch('/api/job?id='+JOB.id)).json(); const st=$('#stream');
+  for(;JOB.seen<j.events.length;JOB.seen++){const e=j.events[JOB.seen]; const d=document.createElement('div'); d.className='ev '+e.type;
+    if(e.type=='plan'){const p=e.plan; d.innerHTML=`<div class="t">plan &middot; ${p._planner||''} planner</div><div><b>Hypothesis.</b> ${esc(p.hypothesis||'')}</div><div class="muted">${esc(p.rationale||'')}</div>`+
+      (p.experiments||[]).map(x=>`<div>&bull; <b>${x.kind}</b> @ ${x.wavelength_nm} nm — ${esc(x.title||'')} <span class="mono muted">${esc(JSON.stringify(x.vary||x.free||''))}</span></div>`).join('')+`<div class="muted"><i>Expected:</i> ${esc(p.expected||'')}</div>`;}
+    else if(e.type=='run'){JOB.rows.push(e.row); let t=$('#jobtable'); if(!t){const w=document.createElement('div');w.className='ev';w.innerHTML='<div class="t">MULTI-IFE results</div><div id="jobtable"></div>';st.appendChild(w);t=$('#jobtable');}
+      const mx=Math.max(...JOB.rows.map(r=>r.rhoR),1e-9); const bestv=Math.max(...JOB.rows.filter(r=>!r.control).map(r=>r.rhoR),0);
+      t.innerHTML='<table><tr><th>change</th><th class="num">&rho;R</th><th></th><th class="num">&alpha;</th><th class="num">t peak</th></tr>'+JOB.rows.map(r=>`<tr><td class="mono">${r.control?'champion (control)':esc(Object.entries(r.changes).map(([k,v])=>k.split('.').slice(-1)[0]+'='+(+v).toPrecision(4)).join(', '))}</td><td class="num"><b>${fmt(r.rhoR,4)}</b></td><td style="width:110px"><div class="bar ${r.control?'ctrl':(r.rhoR==bestv?'best':'')}" style="width:${Math.round(100*r.rhoR/mx)}%"></div></td><td class="num">${fmt(r.alpha,2)}</td><td class="num">${fmt(r.t_peak_ns,2)}</td></tr>`).join('')+'</table>'; continue;}
+    else if(e.type=='analysis'){d.innerHTML=`<div class="t">verdict</div><div>${esc(e.analysis.verdict||'')}</div>`;}
+    else d.innerHTML=`<div class="t">${e.type}</div><div>${esc(e.text||'')}</div>`;
+    st.appendChild(d); st.scrollTop=st.scrollHeight;}
+  if(j.status=='running')setTimeout(pollJob,900); else {$('#ask-go').disabled=false; JOB=null; loadLog(); refresh();}
+}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function loadLog(){
+  const L=await (await fetch('/api/logbook')).json();
+  $('#logbook').innerHTML=L.slice().reverse().map(l=>{const v=(l.verdict||'');const k=v.startsWith('SUPPORTED')?'S':(v.startsWith('REFUTED')?'Rf':'I');
+    return `<div class="log"><div><span class="verdict ${k}">${k=='S'?'SUPPORTED':k=='Rf'?'REFUTED':'FINDING'}</span> <span class="muted">&middot; ${l.wl||''} nm &middot; ${l.author||''} &middot; ${l.n_runs||0} runs</span></div><div><b>${esc(l.hypothesis||'')}</b></div><div class="muted">${esc(v.replace(/^(SUPPORTED|REFUTED|INCONCLUSIVE)\s*[-–—:]?\s*/,''))}</div></div>`}).join('')||'<div class="muted">no entries yet</div>';
+}
+async function loadSub(){
+  const s=await (await fetch('/api/submission')).json(); const names=Object.keys(s.files);
+  $('#sub').innerHTML=(names.length?'<div class="row">'+names.map(n=>`<button class="ghost" data-n="${n}">${n}</button>`).join('')+'<button class="ghost" data-n="__ans">efficiency answer</button></div><pre id="subpre" style="margin-top:8px"></pre>':'<div class="muted">submission files appear here once the champions are verified with the scoring zoning.</div>');
+  $$('#sub button').forEach(b=>b.onclick=()=>{$('#subpre').textContent=b.dataset.n=='__ans'?s.answer:s.files[b.dataset.n];});
+  if(names.length)$('#subpre').textContent=s.answer||s.files[names[0]];
+}
+async function refresh(){
+  STATE=await (await fetch('/api/state')).json();
+  $('#b-runs').textContent=STATE.n_runs.toLocaleString()+' MULTI-IFE runs';
+  $('#b-llm').textContent='planner: '+STATE.llm; $('#b-llm').className='badge '+(STATE.llm=='offline'?'warn':'ok');
+  renderChamps(); renderCamp(); if($('#t-progress').style.display!='none')drawProgress();
+}
+refresh().then(()=>{loadRuns();loadLog();loadSub();});
+setInterval(refresh,4000); setInterval(()=>{if(!JOB)loadRuns()},15000);
+window.addEventListener('resize',()=>{drawExplore();});
+</script>
+</body>
+</html>
