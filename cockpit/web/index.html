@@ -589,7 +589,8 @@ $('#im-tl').onclick=e=>{ if(!IM.d||!TL)return; const r=e.target.getBoundingClien
   const t=Math.max(0,Math.min(tmax,(x-TL.m.l)/TL.pw*tmax)); let i=D.pr.t_ns.findIndex(v=>v>=t); if(i<0)i=D.n-1; imStop(); IM.f=Math.min(i,D.n-1); imDraw(); };
 $$('#im-wl button').forEach(b=>b.onclick=()=>imLoad(+b.dataset.wl));
 async function loadStory(){
-  STORY=await (await fetch('/api/story')).json(); renderLadder(); renderWl(); renderRobust(IM.wl);
+  const s=await (await fetch('/api/story')).json(); if(!s||!s.ladder){$('#ladder-note').textContent='Restart the cockpit server to load this panel.';return;}
+  STORY=s; renderLadder(); renderWl(); renderRobust(IM.wl);
 }
 
 // ---------- views ----------
