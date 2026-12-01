@@ -17,7 +17,7 @@ Judging: (1) compression, (2) cockpit: interface + agent workflow a physicist wo
 - `cockpit/pulse.py` — pulse families (`kidder` is the one used), `optimize.py` — parallel CMA-ES (`--fine` restricts layer thickness ranges, `--emax` caps energy fraction), `scan.py`, `batch.py`, `probe.py`.
 - `cockpit/verify.py` — re-runs top candidates at scoring zoning/100 ns with the standard build, writes `runs/champions.json` and `submission/design_<wl>nm.input` (+ `.json`). `--key X` writes a champion under another key without touching the submission file.
 - `cockpit/finalize.py` — `python finalize.py verify` verifies 527 + 1053 (Au+Al) and runs the efficiency study (each champion re-run at 0.5…budget MJ) → `runs/efficiency_study.json`. Without `verify` it only runs the study.
-- `cockpit/agent.py`, `server.py`, `web/index.html` — the Fusion Cockpit (hypothesis → planner → guard → MULTI runs → verdict; explorer, inspector, logbook, submission panel). Start: `.venv/bin/python cockpit/server.py --port 8765` (launch config `fusion-cockpit` in `.claude/launch.json`). Tested in browser: champion cards, inspector plots, agent scan job all work.
+- `cockpit/agent.py`, `server.py`, `web/index.html` — the Sense Cockpit (hypothesis → planner → guard → MULTI runs → verdict; explorer, inspector, logbook, submission panel). Start: `.venv/bin/python cockpit/server.py --port 8765` (launch config `fusion-cockpit` in `.claude/launch.json`). Tested in browser: champion cards, inspector plots, agent scan job all work.
 - `runs/db.jsonl` (every run, ~9k), `runs/logbook.jsonl` (7 research-trail entries), `runs/champions.json`, `runs/logs/*.log`.
 
 ## Results so far (scoring zoning, 100 ns, standard build)

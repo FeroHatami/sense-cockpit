@@ -1,4 +1,4 @@
-# Fusion Cockpit
+# Sense Cockpit
 
 Marvel Fusion "AI x Science" hackathon, 1 December 2026.
 
@@ -37,7 +37,7 @@ All champions use gold. The gold tables are the ones shipped with MULTI (`multi/
 
 ## Pitch (Team Sense)
 
-- Slides (submission PDF): [`demo/FusionCockpit_TeamSense.pdf`](demo/FusionCockpit_TeamSense.pdf) · live deck: [`demo/demo.html`](demo/demo.html) · talk track: [`demo/SCRIPT.md`](demo/SCRIPT.md)
+- Slides (submission PDF): [`demo/SenseCockpit_TeamSense.pdf`](demo/SenseCockpit_TeamSense.pdf) · live deck: [`demo/demo.html`](demo/demo.html) · talk track: [`demo/SCRIPT.md`](demo/SCRIPT.md)
 - Implosion Lab, interactive and offline with real MULTI output of the three champions: [`demo/implosion.html`](demo/implosion.html) (built by `demo/build_implosion.py` from `runs/physics_champions.json`)
 
 ## Run it

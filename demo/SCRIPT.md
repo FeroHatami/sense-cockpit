@@ -1,13 +1,13 @@
-# Fusion Cockpit · Team Sense: talk track
+# Sense Cockpit · Team Sense: talk track
 
 **Slot: 3 min pitch + 1 min Q&A.** 8 slides, about 370 spoken words: ~160 s at 140 wpm, ~175 s with numbers read slowly.
 Keys: arrows or space to move, `f` fullscreen, `t` elapsed time (the clock starts on the first key press).
 **Live physics:** on slide 3 press `i` to open the Implosion Lab (`demo/implosion.html`, offline, real MULTI data): space plays the implosion, 1/2/3 switches 351/527/1053 nm, drag on the r–t diagram to scrub. Use it in Q&A or if the pitch runs short; it costs ~20 s.
-Submission PDF: `demo/FusionCockpit_TeamSense.pdf` (re-export command at the bottom).
+Submission PDF: `demo/SenseCockpit_TeamSense.pdf` (re-export command at the bottom).
 This file and `demo/demo.html` are owned by the pitch session; earlier versions: `*_v1.*`, `*_fusionfinish_1535.*`.
 
-## 1. Fusion Cockpit (10 s)
-We are Team Sense. This is Fusion Cockpit: a physicist states a hypothesis in plain language, agents turn it into runs of the unmodified MULTI-IFE code, and come back with a verdict.
+## 1. Sense Cockpit (10 s)
+We are Team Sense. This is Sense Cockpit: a physicist states a hypothesis in plain language, agents turn it into runs of the unmodified MULTI-IFE code, and come back with a verdict.
 
 ## 2. Problem (25 s)
 The task: compress a frozen DT sphere as hard as possible, measured as volume-averaged rho R, at three wavelengths with 1, 1.5 and 2 megajoules, 330 terawatts and a 15-nanosecond window. A flat full-power pulse gives 0.17. Random search over 2,400 designs stops at 0.50. We reach 1.23.
@@ -53,4 +53,4 @@ Next: free-form pulses, graded ablators, tungsten instead of gold; fan the runs 
 | 7 | 1.21 / 0.82 / 0.52 at 1 MJ; −37 % | `runs/efficiency_study_v2.json` (current champions, near-scoring zoning) |
 
 Re-export the PDF after editing the deck (from the project root):
-`"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --no-pdf-header-footer --virtual-time-budget=3000 --print-to-pdf="$PWD/demo/FusionCockpit_TeamSense.pdf" "file://$PWD/demo/demo.html"`
+`"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --no-pdf-header-footer --virtual-time-budget=3000 --print-to-pdf="$PWD/demo/SenseCockpit_TeamSense.pdf" "file://$PWD/demo/demo.html"`
