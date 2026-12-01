@@ -222,6 +222,39 @@ def start_job(text: str, wl: int, zoning: str) -> str:
     return jid
 
 
+LADDER = [
+    {"v": 0.17, "title": "Flat full-power pulse", "text": "One strong shock heats the fuel (adiabat 15-60). Hot fuel cannot be squeezed."},
+    {"v": 0.50, "title": "Random search", "text": "Best of 2,400 random designs. The landscape is all cliffs: this is a shock-timing problem."},
+    {"v": 0.86, "title": "Kidder-type pulse", "text": "A gentle foot, then a power rise timed to end inside the 15 ns window keeps the fuel cold (adiabat ~2)."},
+    {"v": 1.158, "title": "Gold pusher", "text": "A thin gold layer under the aluminium ablator splits the drive into weak shocks and doubles the absorbed energy."},
+    {"v": None, "title": "Autopilot", "text": "Memory of every run + surrogate model + LLM critic refine the design after the classical optimiser has converged."},
+]
+
+
+def story() -> dict:
+    ch = champions()
+    out = {"ladder": [dict(s) for s in LADDER], "champions": {}, "efficiency": [], "robustness": {}}
+    for wl in ("351", "527", "1053"):
+        c = ch.get(wl)
+        if not c:
+            continue
+        r, d = c["result"], c["design"]
+        out["champions"][wl] = {"rhoR": r["rhoR"], "laser_mj": r["laser_mj"], "absorbed_mj": r["absorbed_mj"],
+                                "budget_mj": engine.ENERGY_MJ[int(wl)], "alpha": r.get("alpha_at_peak"),
+                                "rho_mean": r.get("rho_mean_peak"), "t_peak_ns": r.get("t_peak_ns"),
+                                "r_dt_um": d["r_dt_um"], "layers": d["layers"]}
+    if "351" in out["champions"]:
+        out["ladder"][-1]["v"] = out["champions"]["351"]["rhoR"]
+    for name, key in (("efficiency_study.json", "efficiency"), ("robustness.json", "robustness")):
+        f = RUNS / name
+        if f.exists():
+            try:
+                out[key] = json.loads(f.read_text())
+            except Exception:
+                pass
+    return out
+
+
 AUTOPILOT = {"proc": None}
 
 
@@ -319,6 +352,8 @@ class H(BaseHTTPRequestHandler):
             if u.path == "/api/job":
                 j = JOBS.get(q["id"][0])
                 return self._send(j or {"error": "unknown job"}, 200 if j else 404)
+            if u.path == "/api/story":
+                return self._send(story())
             if u.path == "/api/autopilot":
                 return self._send(autopilot_state())
             if u.path == "/api/logbook":

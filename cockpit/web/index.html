@@ -78,6 +78,53 @@ pre{margin:0;font-family:var(--mono);font-size:11.5px;background:#0f1316;color:#
 .log:first-child{border-top:0}
 .S{color:var(--green)}.Rf{color:var(--red)}.I{color:var(--mute)}
 @media (max-width:1100px){.g3,.g2,.plots{grid-template-columns:1fr}}
+/* ---------- story layer ---------- */
+.lead{font-size:15px;color:#2b3237;margin:0 0 10px;max-width:1100px}
+.lead b{font-weight:700}
+.nt{text-transform:none}
+.ladder{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:end}
+.step{display:flex;flex-direction:column;gap:6px;min-width:0;cursor:default}
+.step .col{height:150px;display:flex;align-items:flex-end}
+.step .barv{width:100%;border-radius:8px 8px 3px 3px;background:#c9d3da;display:flex;align-items:flex-start;justify-content:center;transition:height .6s ease}
+.step.last .barv{background:var(--green)}
+.step .val{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:6px;color:#111}
+.step.last .val{color:#fff}
+.step .barv.low .val{margin-top:-30px}
+.step h3{margin:0;font-size:13.5px;font-weight:700}
+.step p{margin:0;font-size:12.5px;color:var(--mute);line-height:1.4}
+.step .n{font-size:11px;font-weight:700;letter-spacing:.6px;color:var(--mute);text-transform:uppercase}
+.anat{display:flex;height:16px;border-radius:5px;overflow:hidden;margin-top:9px;border:1px solid var(--line)}
+.anat i{display:block;height:100%}
+.anat-l{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--mute);margin-top:4px}
+.anat-l i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.g-story{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:#fff;color:var(--ink);border-radius:0;padding:5px 12px;font-weight:600}
+.seg button.on{background:#000;color:#fff}
+.im-wrap{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;align-items:stretch}
+.im-stage{background:#0b0d12;border-radius:12px;overflow:hidden;position:relative}
+.im-side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.ro{border:1px solid var(--soft);border-radius:10px;padding:8px 10px}
+.ro .k{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute);font-weight:700}
+.ro .v{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;white-space:nowrap}
+.ro .v small{font-size:13px;color:var(--mute);font-weight:600;margin-left:4px}
+.ro.hl{border-color:var(--green);background:#f2faf6}
+.phase{font-size:13px;line-height:1.4;border-left:3px solid var(--blue);padding:2px 0 2px 10px;min-height:74px}
+.phase b{display:block;font-size:13.5px}
+.im-ctl{display:flex;gap:10px;align-items:center;margin-top:10px}
+.im-ctl input[type=range]{flex:1;accent-color:#111}
+.hb{display:grid;grid-template-columns:70px 1fr 64px;gap:8px;align-items:center;font-size:12.5px;margin:3px 0}
+.hb .tr{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
+.hb .tr i{display:block;height:100%;border-radius:6px}
+.hb b{text-align:right;font-variant-numeric:tabular-nums}
+.sub3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}
+.sub3 h3{margin:0 0 4px;font-size:12px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.note{font-size:12.5px;color:var(--mute);margin:6px 0 0}
+@media (max-width:1100px){.g-story,.im-wrap,.sub3{grid-template-columns:1fr}.ladder{grid-template-columns:repeat(2,minmax(0,1fr))}.step .col{height:90px}}
+@media (max-width:700px){header{flex-wrap:wrap;gap:8px;padding:10px 14px}header .sub{display:none}main{padding:12px 12px 40px}.facts{grid-template-columns:1fr}.card{overflow-x:auto}.hb{grid-template-columns:60px 1fr 52px}}
+@media (prefers-reduced-motion:reduce){.step .barv{transition:none}}
+
 </style>
 </head>
 <body>
@@ -90,7 +137,52 @@ pre{margin:0;font-family:var(--mono);font-size:11.5px;background:#0f1316;color:#
   <span class="badge ok">guard: parameter list enforced</span>
 </header>
 <main>
+  <div class="card" style="margin-bottom:14px">
+    <h2>How we got here &middot; areal density <span class="nt">&rho;R</span> at 351 nm (<span class="nt">g/cm&sup2;</span>)</h2>
+    <p class="lead">The goal is to squeeze a frozen fuel sphere as hard as possible with a laser. <b>&rho;R</b> measures how much fuel a particle must cross to escape: higher means better confinement. Each step below is one idea that worked.</p>
+    <div class="ladder" id="ladder"></div>
+  </div>
   <div class="grid g3" id="champs"></div>
+
+  <div class="grid g-story" style="margin-top:14px">
+    <div class="card">
+      <div class="row" style="margin-bottom:8px">
+        <h2 style="margin:0">Watch the implosion</h2>
+        <span class="muted" id="im-sub" style="font-size:12.5px"></span>
+        <span style="flex:1"></span>
+        <div class="seg" id="im-wl"><button data-wl="351" class="on">351 nm</button><button data-wl="527">527 nm</button><button data-wl="1053">1053 nm</button></div>
+      </div>
+      <div class="im-wrap">
+        <div class="im-stage"><canvas id="im-cv" height="400" aria-label="Animated cross-section of the imploding target"></canvas></div>
+        <div class="im-side">
+          <div class="ro"><div class="k">time</div><div class="v" id="ro-t">0.00<small>ns</small></div></div>
+          <div class="ro"><div class="k">laser power</div><div class="v" id="ro-p">0<small>TW</small></div></div>
+          <div class="ro"><div class="k">fuel compression</div><div class="v" id="ro-c">&times;1<small>density</small></div></div>
+          <div class="ro hl"><div class="k">areal density <span class="nt">&rho;R</span></div><div class="v" id="ro-r">0.000<small>g/cm&sup2;</small></div></div>
+          <div class="phase" id="im-phase"></div>
+        </div>
+      </div>
+      <canvas id="im-tl" height="96" style="margin-top:10px;cursor:pointer" aria-label="Laser pulse and areal density over time"></canvas>
+      <div class="im-ctl">
+        <button id="im-play" style="min-width:76px">Play</button>
+        <input type="range" id="im-range" min="0" max="1000" value="0" aria-label="time">
+        <button class="ghost" id="im-peak">Jump to peak</button>
+      </div>
+      <div class="legend"><span><i style="background:#4aa3df"></i>DT fuel (brighter = denser)</span><span><i style="background:#e8a23c"></i>ablator and pusher layers</span><span><i style="background:#888;height:2px;vertical-align:3px"></i>dashed: fuel surface at the start</span><span>black line: laser power &middot; violet line: &rho;R</span></div>
+    </div>
+
+    <div class="card">
+      <div class="row"><h2 style="margin:0">Three wavelengths, one answer</h2></div>
+      <p class="note" style="margin:2px 0 6px">Shorter wavelength wins even with less energy: the light is absorbed closer to the fuel and pushes harder.</p>
+      <canvas id="c-eff" height="210"></canvas>
+      <div class="legend"><span><i style="background:#7b61c9"></i>351 nm</span><span><i style="background:#1f8a5b"></i>527 nm</span><span><i style="background:#e8622c"></i>1053 nm</span><span>same target, pulse rescaled in energy</span></div>
+      <div class="sub3" id="wl-bars"></div>
+      <h2 style="margin-top:16px">How robust is it?<span class="muted" id="rb-wl" style="text-transform:none;letter-spacing:0;font-weight:600;margin-left:8px"></span></h2>
+      <div class="facts" id="rb-facts"></div>
+      <div id="rb-bars"></div>
+      <p class="note">Loss of &rho;R when one parameter is off by 2 %. The selected wavelength follows the animation.</p>
+    </div>
+  </div>
 
   <div class="grid g2" style="margin-top:14px">
     <div class="card">
@@ -273,6 +365,7 @@ function renderChamps(){
         <span>laser energy (MULTI)</span><b>${fmt(r.laser_mj,4)} MJ, absorbed ${fmt(100*r.absorbed_mj/r.laser_mj,0)} %</b>
         <span>peak / adiabat</span><b>t = ${fmt(r.t_peak_ns,2)} ns, &alpha; = ${fmt(r.alpha_at_peak,2)}</b>
       </div>
+      ${anatomy(c.design)}
       <div class="checks">${Object.entries(ck).map(([k,v])=>`<span class="chk ${v?'':'bad'}">${v?'&#10003;':'&#10007;'} ${k}</span>`).join('')}</div>`;
     }else{
       d.innerHTML=`<div class="wl">${wl} nm &middot; budget ${(w.energy_mj||0).toFixed(1)} MJ</div><div class="big">${fmt(w.best_any,3)}<small>g/cm&sup2; best so far (unverified)</small></div><div class="muted">${w.n||0} runs &middot; no verified champion yet</div>`;
@@ -336,6 +429,152 @@ async function loadAuto(){
 }
 $('#ap-go').onclick=async()=>{const r=await (await fetch('/api/autopilot',{method:'POST',body:JSON.stringify({wl:+$('#ap-wl').value,layers:$('#ap-layers').value,rounds:+$('#ap-rounds').value})})).json(); if(r.error)alert(r.error); loadAuto();};
 setInterval(()=>{if($('#t-auto').style.display!='none')loadAuto();},5000);
+
+
+// ---------- story layer ----------
+const LAYCOL={DT:'#4aa3df',Au:'#d4a017',Al:'#9aa5ad',Be:'#6fbf8f'};
+function anatomy(D){
+  if(!D)return ''; const L=D.layers||[], tot=L.reduce((s,l)=>s+l.thick_um,0);
+  const segs=[`<i style="width:44%;background:${LAYCOL.DT}" title="DT fuel ${fmt(D.r_dt_um,0)} µm"></i>`].concat(L.map((l,i)=>`<i style="width:${Math.max(3,56*l.thick_um/tot)}%;background:${LAYCOL[l.material]||'#bbb'};${i?'border-left:1px solid #fff':''}" title="${l.material} ${fmt(l.thick_um,1)} µm"></i>`));
+  const leg=[`<span><i style="background:${LAYCOL.DT}"></i>DT ${fmt(D.r_dt_um,0)} µm</span>`].concat(L.map((l,i)=>`<span><i style="background:${LAYCOL[l.material]||'#bbb'}"></i>${l.material} ${fmt(l.thick_um,1)}${i==2?' coat':i==3?' overcoat':''}</span>`));
+  return `<div class="anat" title="centre → surface, layers not to scale">${segs.join('')}</div><div class="anat-l">${leg.join('')}<span>centre &rarr; surface, not to scale</span></div>`;
+}
+let STORY=null;
+const PNAME={'pulse_params.tc':'pulse end time','r_dt_um':'fuel radius','pulse_params.p_main':'peak power','pulse_params.p_foot':'foot power','pulse_params.q':'rise steepness','pulse_params.t0':'rise start time',
+  'layers.0.thick_um':'pusher thickness','layers.1.thick_um':'ablator thickness','layers.2.thick_um':'gold coat thickness','layers.3.thick_um':'overcoat thickness'};
+function renderLadder(){
+  const L=STORY.ladder, mx=Math.max(...L.map(s=>s.v||0),1e-9);
+  $('#ladder').innerHTML=L.map((s,i)=>{const h=Math.max(6,100*(s.v||0)/mx), last=i==L.length-1;
+    return `<div class="step${last?' last':''}"><div class="col"><div class="barv${h<30?' low':''}" style="height:${h}%"><span class="val">${fmt(s.v,2)}</span></div></div>
+      <div class="n">step ${i+1}${i?` &middot; ${s.v&&L[i-1].v?'+'+Math.round(100*(s.v/L[i-1].v-1))+' %':''}`:''}</div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div>`;}).join('');
+}
+function renderWl(){
+  const C=STORY.champions, E=STORY.efficiency||[];
+  const series=WL.map(wl=>{const r=E.filter(e=>e.wl==wl);return {x:r.map(e=>e.laser_mj),y:r.map(e=>e.rhoR),color:WLCOL[wl],width:2.4};});
+  const pts=WL.map(wl=>{const r=E.filter(e=>e.wl==wl);return {x:r.map(e=>e.laser_mj),y:r.map(e=>e.rhoR),color:WLCOL[wl],points:true,r:3.2,alpha:1};});
+  plot($('#c-eff'),{series:series.concat(pts),xlabel:'laser energy (MJ)',ylabel:'ρR (g/cm²)',xlim:[0.4,2.05],zero:true});
+  const rows=[['<span class="nt">&rho;R (g/cm&sup2;)</span>',wl=>C[wl].rhoR,2],['absorbed (%)',wl=>100*C[wl].absorbed_mj/C[wl].laser_mj,0],['<span class="nt">&rho;R</span> per MJ',wl=>C[wl].rhoR/C[wl].laser_mj,2]];
+  $('#wl-bars').innerHTML=rows.map(([name,f,d])=>{const vals=WL.filter(wl=>C[wl]).map(wl=>[wl,f(wl)]), mx=Math.max(...vals.map(v=>v[1]));
+    return `<div><h3>${name}</h3>`+vals.map(([wl,v])=>`<div class="hb"><span>${wl} nm</span><div class="tr"><i style="width:${100*v/mx}%;background:${WLCOL[wl]}"></i></div><b>${fmt(v,d)}</b></div>`).join('')+'</div>';}).join('');
+}
+function renderRobust(wl){
+  const R=(STORY.robustness||{})[wl]; $('#rb-wl').textContent=wl+' nm';
+  if(!R){$('#rb-facts').innerHTML='';$('#rb-bars').innerHTML='<div class="muted">no robustness study for this wavelength yet</div>';return;}
+  const st=R.stability_finite_runs||[0,0], j=R.joint_1pct_sigma, cv=R.convergence||{};
+  const fine=cv['n800_d0.075'], sc=R.score_zoning_rhoR;
+  $('#rb-facts').innerHTML=[['runs that finish cleanly',`${st[0]}/${st[1]}`,'copies with the fuel radius jittered'],
+    ['all parameters 1 % off',fmt(j.min,3),`worst of ${j.n} runs (nominal ${fmt(R.control_n200,3)})`],
+    ['finer simulation grid',fine?((fine>=sc?'+':'')+fmt(100*(fine/sc-1),1)+' %'):'–','800 fuel cells, 0.075 µm ablator cells']]
+    .map(([k,v,s])=>`<div class="ro"><div class="k">${k}</div><div class="v" style="font-size:21px">${v}</div><div class="muted" style="font-size:11.5px">${s}</div></div>`).join('');
+  const S=Object.entries(R.one_at_a_time_2pct.sensitivity_pct_per_2pct), mx=Math.max(...S.map(s=>s[1]),1e-9);
+  $('#rb-bars').innerHTML=S.map(([k,v])=>`<div class="hb" style="grid-template-columns:150px 1fr 56px"><span>${PNAME[k]||k}</span><div class="tr"><i style="width:${100*v/mx}%;background:${v>2?'#e8622c':'#8bb9d9'}"></i></div><b>&minus;${fmt(v,1)} %</b></div>`).join('');
+}
+
+// ---- implosion animation ----
+const IM={wl:351,d:null,f:0,playing:false,raf:0,last:0,cache:{}};
+const BEAM={351:'155,120,255',527:'70,220,130',1053:'255,96,60'};
+function imInterp(a,x){const i=Math.floor(x),u=x-i;return i>=a.length-1?a[a.length-1]:a[i]*(1-u)+a[i+1]*u;}
+async function imLoad(wl){
+  IM.wl=wl; $$('#im-wl button').forEach(b=>b.classList.toggle('on',+b.dataset.wl==wl)); imStop();
+  if(STORY)renderRobust(wl);
+  if(!IM.cache[wl]){ $('#im-sub').textContent='loading the scoring run …'; IM.d=null; imDraw();
+    const d=await (await fetch('/api/champion_detail?wl='+wl)).json(); if(d.error||!d.result.profiles){$('#im-sub').textContent='no champion yet';return;} IM.cache[wl]=d; }
+  if(IM.wl!=wl)return;
+  const d=IM.cache[wl], pr=d.result.profiles, r=d.result;
+  const tEnd=Math.min(pr.t_ns[pr.t_ns.length-1],Math.max(r.t_peak_ns*1.12,16.5));
+  let n=pr.t_ns.findIndex(t=>t>tEnd); if(n<0)n=pr.t_ns.length;
+  let ipk=0; for(let i=0;i<n;i++)if(pr.rhoR[i]>pr.rhoR[ipk])ipk=i;
+  const tl=d.pulse.t_ns[d.pulse.t_ns.length-1], pmax=Math.max(...d.pulse.p_tw);
+  IM.d={pr,r,n,ipk,tl,pmax,pulse:d.pulse,R0:pr.r_dt_um[0],Rout:pr.r_out_um[0],pp:d.design.pulse_params||{}};
+  $('#im-sub').textContent=`${wl} nm champion · the actual MULTI-IFE scoring run`;
+  IM.f=0; imDraw(); imTimeline();
+}
+function imPhase(t){
+  const D=IM.d, p=imInterp(D.pr.power_tw,IM.f), tp=D.r.t_peak_ns, t0=D.pp.t0||2;
+  if(t>tp+0.25)return ['Rebound','The fuel has reached its smallest size and expands again. The score is the peak just before.'];
+  if(Math.abs(t-tp)<=0.25)return ['Stagnation: peak compression','All compression waves arrive at the centre together. This instant sets ρR.'];
+  if(t>D.tl)return ['Coasting','The laser is off. The shell keeps flying inward and squeezes the fuel.'];
+  if(p>0.6*D.pmax)return ['Main drive','Full power: the ablator burns off outward and the rocket effect drives the shell inward.'];
+  if(t>t0)return ['Power rise','Power climbs smoothly so that each new compression wave catches the earlier ones only at the centre.'];
+  return ['Picket and foot','A short spike and a low foot launch a gentle first shock, which keeps the fuel cold and squeezable.'];
+}
+function imDraw(){
+  const cv=$('#im-cv'), dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=+cv.getAttribute('height');
+  cv.width=W*dpr; cv.height=H*dpr; cv.style.height=H+'px'; const g=cv.getContext('2d'); g.scale(dpr,dpr);
+  g.fillStyle='#0b0d12'; g.fillRect(0,0,W,H);
+  const D=IM.d; if(!D){g.fillStyle='#9aa3b2';g.font='13px sans-serif';g.fillText('loading …',16,26);return;}
+  const cx=W/2, cy=H/2, pr=D.pr, f=Math.min(IM.f,D.n-1), t=imInterp(pr.t_ns,f);
+  const S=(Math.min(W,H)/2-34)/(D.Rout*1.02), rdt=imInterp(pr.r_dt_um,f), p=imInterp(pr.power_tw,f);
+  // laser beams
+  const a=Math.min(1,p/D.pmax), rgb=BEAM[IM.wl], rin=Math.max(rdt*S,6), rmax=Math.hypot(W,H)/2;
+  if(a>0.004){for(let k=0;k<28;k++){const th=k/28*6.2832+0.11; const gr=g.createLinearGradient(cx+Math.cos(th)*rmax,cy+Math.sin(th)*rmax,cx+Math.cos(th)*rin,cy+Math.sin(th)*rin);
+      gr.addColorStop(0,`rgba(${rgb},0)`);gr.addColorStop(0.55,`rgba(${rgb},${0.10+0.55*a})`);gr.addColorStop(1,`rgba(${rgb},${0.25+0.7*a})`);
+      g.strokeStyle=gr;g.lineWidth=1.5+5*a;g.beginPath();g.moveTo(cx+Math.cos(th)*rmax,cy+Math.sin(th)*rmax);g.lineTo(cx+Math.cos(th)*rin*1.04,cy+Math.sin(th)*rin*1.04);g.stroke();}}
+  // ablator / pusher shells and blow-off
+  const abl=[],dt=[]; pr.traj_um.forEach((y,i)=>{(pr.traj_is_dt[i]?dt:abl).push(imInterp(y,f));});
+  abl.sort((x,y)=>y-x);
+  abl.forEach((r,i)=>{const px=r*S; if(px>rmax)return; g.strokeStyle=`rgba(232,162,60,${px>D.Rout*S*1.05?0.22:0.75})`; g.lineWidth=px>D.Rout*S*1.05?1:2; g.beginPath(); g.arc(cx,cy,px,0,6.2832); g.stroke();});
+  // fuel disc: brighter when denser
+  const comp=Math.pow(D.R0/Math.max(rdt,1e-6),3), heat=Math.min(1,Math.log10(Math.max(comp,1))/3);
+  const gr=g.createRadialGradient(cx,cy,0,cx,cy,Math.max(rdt*S,1));
+  gr.addColorStop(0,`rgba(${Math.round(74+181*heat)},${Math.round(163+92*heat)},255,1)`); gr.addColorStop(1,`rgba(${Math.round(40+120*heat)},${Math.round(110+110*heat)},${Math.round(190+65*heat)},1)`);
+  g.fillStyle=gr; g.beginPath(); g.arc(cx,cy,Math.max(rdt*S,1.5),0,6.2832); g.fill();
+  if(heat>0.55){g.shadowColor='rgba(150,200,255,.9)';g.shadowBlur=24*heat;g.beginPath();g.arc(cx,cy,Math.max(rdt*S,1.5),0,6.2832);g.fill();g.shadowBlur=0;}
+  g.strokeStyle='rgba(255,255,255,.28)'; g.lineWidth=1; dt.forEach(r=>{g.beginPath();g.arc(cx,cy,r*S,0,6.2832);g.stroke();});
+  // reference: initial fuel surface
+  g.setLineDash([5,5]); g.strokeStyle='rgba(255,255,255,.45)'; g.beginPath(); g.arc(cx,cy,D.R0*S,0,6.2832); g.stroke(); g.setLineDash([]);
+  // magnifier: when the fuel is small, show it enlarged
+  if(rdt*S<46){const z=Math.min(6,58/Math.max(rdt*S,1)), ix=W-92, iy=92, ir=74;
+    g.save(); g.beginPath(); g.arc(ix,iy,ir,0,6.2832); g.fillStyle='#0b0d12'; g.fill(); g.clip();
+    abl.forEach(r=>{const px=r*S*z; if(px<ir*1.4){g.strokeStyle='rgba(232,162,60,.8)';g.lineWidth=2;g.beginPath();g.arc(ix,iy,px,0,6.2832);g.stroke();}});
+    const g2=g.createRadialGradient(ix,iy,0,ix,iy,rdt*S*z); g2.addColorStop(0,`rgba(${Math.round(74+181*heat)},${Math.round(163+92*heat)},255,1)`); g2.addColorStop(1,`rgba(${Math.round(40+120*heat)},${Math.round(110+110*heat)},${Math.round(190+65*heat)},1)`);
+    g.fillStyle=g2; g.beginPath(); g.arc(ix,iy,rdt*S*z,0,6.2832); g.fill();
+    g.strokeStyle='rgba(255,255,255,.3)'; g.lineWidth=1; dt.forEach(r=>{g.beginPath();g.arc(ix,iy,r*S*z,0,6.2832);g.stroke();});
+    g.restore(); g.strokeStyle='#cfd6dd'; g.lineWidth=1.5; g.beginPath(); g.arc(ix,iy,ir,0,6.2832); g.stroke();
+    g.fillStyle='#cfd6dd'; g.font='12px -apple-system,sans-serif'; g.textAlign='center'; g.fillText(`magnified ×${z.toFixed(1)}`,ix,iy+ir+16);}
+  // scale bar and labels
+  const bar=200*S; g.strokeStyle='#cfd6dd'; g.lineWidth=2; g.beginPath(); g.moveTo(16,H-18); g.lineTo(16+bar,H-18); g.stroke();
+  g.fillStyle='#cfd6dd'; g.font='12px -apple-system,sans-serif'; g.textAlign='left'; g.fillText('200 µm',16,H-24);
+  g.textAlign='right'; g.fillText(`fuel radius ${fmt(rdt,0)} µm  (start ${fmt(D.R0,0)})`,W-14,H-18);
+  if(a>0.004){g.fillStyle=`rgba(${rgb},1)`;g.textAlign='left';g.fillText(`laser ${IM.wl} nm`,16,22);}
+  // readouts
+  $('#ro-t').innerHTML=`${fmt(t,2)}<small>ns</small>`; $('#ro-p').innerHTML=`${fmt(p,0)}<small>TW</small>`;
+  $('#ro-c').innerHTML=`&times;${comp>=100?fmt(comp,0):fmt(comp,1)}<small>density</small>`;
+  $('#ro-r').innerHTML=`${fmt(imInterp(pr.rhoR,f),3)}<small>g/cm&sup2;</small>`;
+  const [h,txt]=imPhase(t); $('#im-phase').innerHTML=`<b>${h}</b>${txt}`;
+  $('#im-range').value=Math.round(1000*f/(D.n-1));
+  imCursor();
+}
+let TL=null;
+function imTimeline(){
+  const D=IM.d; if(!D)return; const pr=D.pr, tmax=pr.t_ns[D.n-1], rmax=Math.max(...pr.rhoR.slice(0,D.n));
+  TL=plot($('#im-tl'),{series:[{x:D.pulse.t_ns,y:D.pulse.p_tw,color:'#111',width:1.8,fill:'rgba(139,185,217,.35)'},{x:pr.t_ns.slice(0,D.n),y:pr.rhoR.slice(0,D.n),color:'#7b61c9',width:2,y2:true}],
+    xlim:[0,tmax],zero:true,ylabel:'TW',y2:{lim:[0,rmax*1.08],label:'ρR'}});
+  IM.tlImg=null; imCursor();
+}
+function imCursor(){
+  const cv=$('#im-tl'); if(!TL||!IM.d)return; const g=cv.getContext('2d'), dpr=window.devicePixelRatio||1;
+  if(!IM.tlImg)IM.tlImg=g.getImageData(0,0,cv.width,cv.height); else g.putImageData(IM.tlImg,0,0);
+  const t=imInterp(IM.d.pr.t_ns,Math.min(IM.f,IM.d.n-1)), x=TL.X(t);
+  g.save(); g.strokeStyle='#e8622c'; g.lineWidth=2; g.beginPath(); g.moveTo(x,TL.m.t); g.lineTo(x,TL.m.t+TL.ph); g.stroke(); g.restore();
+}
+function imTick(ts){
+  if(!IM.playing||!IM.d)return; const dt=Math.min(0.1,(ts-IM.last)/1000||0); IM.last=ts;
+  const D=IM.d, near=Math.abs(IM.f-D.ipk)<10?0.35:1;            // slow down around the peak
+  IM.f+=dt*(D.n-1)/11*near;
+  if(IM.f>=D.n-1){IM.f=D.n-1;imDraw();imStop();return;}
+  imDraw(); IM.raf=requestAnimationFrame(imTick);
+}
+function imStop(){IM.playing=false;cancelAnimationFrame(IM.raf);$('#im-play').textContent='Play';}
+$('#im-play').onclick=()=>{ if(!IM.d)return; if(IM.playing){imStop();return;} if(IM.f>=IM.d.n-1.5)IM.f=0; IM.playing=true; IM.last=performance.now(); $('#im-play').textContent='Pause'; IM.raf=requestAnimationFrame(imTick); };
+$('#im-range').oninput=e=>{ if(!IM.d)return; imStop(); IM.f=e.target.value/1000*(IM.d.n-1); imDraw(); };
+$('#im-peak').onclick=()=>{ if(!IM.d)return; imStop(); IM.f=IM.d.ipk; imDraw(); };
+$('#im-tl').onclick=e=>{ if(!IM.d||!TL)return; const r=e.target.getBoundingClientRect(), x=e.clientX-r.left, D=IM.d, tmax=D.pr.t_ns[D.n-1];
+  const t=Math.max(0,Math.min(tmax,(x-TL.m.l)/TL.pw*tmax)); let i=D.pr.t_ns.findIndex(v=>v>=t); if(i<0)i=D.n-1; imStop(); IM.f=Math.min(i,D.n-1); imDraw(); };
+$$('#im-wl button').forEach(b=>b.onclick=()=>imLoad(+b.dataset.wl));
+async function loadStory(){
+  STORY=await (await fetch('/api/story')).json(); renderLadder(); renderWl(); renderRobust(IM.wl);
+}
 
 // ---------- inspector ----------
 async function inspectChampion(wl){ SEL={champ:wl}; renderChamps(); $('#ins-title').textContent=`loading champion ${wl} nm …`;
@@ -416,9 +655,9 @@ async function refresh(){
   $('#b-llm').textContent='planner: '+STATE.llm; $('#b-llm').className='badge '+(STATE.llm=='offline'?'warn':'ok');
   renderChamps(); renderCamp(); if($('#t-progress').style.display!='none')drawProgress();
 }
-refresh().then(()=>{loadRuns();loadLog();loadSub();});
+refresh().then(()=>{loadRuns();loadLog();loadSub();loadStory();imLoad(351);});
 setInterval(refresh,4000); setInterval(()=>{if(!JOB)loadRuns()},15000);
-window.addEventListener('resize',()=>{drawExplore();});
+window.addEventListener('resize',()=>{drawExplore(); if(STORY)renderWl(); imDraw(); imTimeline();});
 </script>
 </body>
 </html>

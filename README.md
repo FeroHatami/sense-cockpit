@@ -60,6 +60,15 @@ cd cockpit && ../.venv/bin/python optimize.py --wl 351 --layers Au,Al --family k
 cd cockpit && ../.venv/bin/python verify.py --wl 351 --k 5 --mats "Au+Al"
 ```
 
+## What the cockpit shows
+
+- **How we got here:** the five ideas that took ρ̄R from 0.17 to 1.23 g/cm² at 351 nm, as a step chart with one plain sentence each.
+- **Champion cards:** one per wavelength, with the target's layers as a cross-section bar and every rule check.
+- **Watch the implosion:** an animated cross-section of the champion's actual scoring run (fuel, ablator layers, laser beams), with live time, laser power, compression and ρ̄R, a plain-language caption for each phase, and a magnifier at peak compression. Switch between 351, 527 and 1053 nm.
+- **Three wavelengths, one answer:** ρ̄R against laser energy, absorbed fraction and ρ̄R per MJ side by side.
+- **How robust is it:** clean-run count, worst case with all parameters 1 % off, change under a finer grid, and the loss for a 2 % error in each parameter.
+- Below that: hypothesis box and logbook, run explorer, Autopilot, run inspector, guard and submission panel.
+
 ## Architecture
 
 ```
