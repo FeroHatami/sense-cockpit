@@ -81,6 +81,21 @@ pre{margin:0;font-family:var(--mono);font-size:11.5px;background:#0f1316;color:#
 /* ---------- story layer ---------- */
 .lead{font-size:15px;color:#2b3237;margin:0 0 10px;max-width:1100px}
 .lead b{font-weight:700}
+.nav{display:flex;gap:2px;margin-left:10px}
+.nav button{background:transparent;color:#aab4bc;padding:6px 14px;border-radius:8px;font-weight:600}
+.nav button:hover{color:#fff}
+.nav button.on{background:#fff;color:#000}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mini div{border:1px solid var(--soft);border-radius:10px;padding:6px 8px;min-width:0}
+.mini span{display:block;font-size:11px;color:var(--mute);font-weight:600}
+.mini b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hb.lad{cursor:pointer;grid-template-columns:150px 1fr 44px;white-space:nowrap;padding:3px 6px;margin:1px -6px;border-radius:6px}
+.lad:hover,.lad.on{background:#f1f5f7}
+.lnk{color:var(--blue);font-size:12.5px;font-weight:600;cursor:pointer;text-decoration:none}
+.lnk:hover{text-decoration:underline}
+details summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--mute);margin-top:4px}
+.champ .big{font-size:44px}
 .nt{text-transform:none}
 .ladder{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:end}
 .step{display:flex;flex-direction:column;gap:6px;min-width:0;cursor:default}
@@ -101,7 +116,7 @@ pre{margin:0;font-family:var(--mono);font-size:11.5px;background:#0f1316;color:#
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{background:#fff;color:var(--ink);border-radius:0;padding:5px 12px;font-weight:600}
 .seg button.on{background:#000;color:#fff}
-.im-wrap{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;align-items:stretch}
+.im-wrap{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px;align-items:stretch}
 .im-stage{background:#0b0d12;border-radius:12px;overflow:hidden;position:relative}
 .im-side{display:flex;flex-direction:column;gap:10px;min-width:0}
 .ro{border:1px solid var(--soft);border-radius:10px;padding:8px 10px}
@@ -122,7 +137,7 @@ pre{margin:0;font-family:var(--mono);font-size:11.5px;background:#0f1316;color:#
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
 .note{font-size:12.5px;color:var(--mute);margin:6px 0 0}
 @media (max-width:1100px){.g-story,.im-wrap,.sub3{grid-template-columns:1fr}.ladder{grid-template-columns:repeat(2,minmax(0,1fr))}.step .col{height:90px}}
-@media (max-width:700px){header{flex-wrap:wrap;gap:8px;padding:10px 14px}header .sub{display:none}main{padding:12px 12px 40px}.facts{grid-template-columns:1fr}.card{overflow-x:auto}.hb{grid-template-columns:60px 1fr 52px}}
+@media (max-width:700px){header{flex-wrap:wrap;gap:8px;padding:10px 14px}.nav{order:3;width:100%;margin:0;overflow-x:auto}.nav button{padding:6px 10px}#b-llm{display:none}main{padding:12px 12px 40px}.facts{grid-template-columns:1fr}.card{overflow-x:auto}.hb{grid-template-columns:60px 1fr 52px}}
 @media (prefers-reduced-motion:reduce){.step .barv{transition:none}}
 
 </style>
@@ -130,18 +145,13 @@ pre{margin:0;font-family:var(--mono);font-size:11.5px;background:#0f1316;color:#
 <body>
 <header>
   <h1>Sense Cockpit</h1>
-  <span class="sub">direct-drive compression of a solid DT sphere &middot; MULTI-IFE m150304 (unmodified)</span>
+  <nav class="nav" id="nav"><button data-v="overview" class="on">Overview</button><button data-v="lab">Lab</button><button data-v="runs">Inspect</button><button data-v="submit">Submission</button></nav>
   <span class="sp"></span>
   <span class="badge" id="b-runs">0 runs</span>
   <span class="badge" id="b-llm">planner</span>
-  <span class="badge ok">guard: parameter list enforced</span>
 </header>
 <main>
-  <div class="card" style="margin-bottom:14px">
-    <h2>How we got here &middot; areal density <span class="nt">&rho;R</span> at 351 nm (<span class="nt">g/cm&sup2;</span>)</h2>
-    <p class="lead">The goal is to squeeze a frozen fuel sphere as hard as possible with a laser. <b>&rho;R</b> measures how much fuel a particle must cross to escape: higher means better confinement. Each step below is one idea that worked.</p>
-    <div class="ladder" id="ladder"></div>
-  </div>
+<section class="view" id="v-overview">
   <div class="grid g3" id="champs"></div>
 
   <div class="grid g-story" style="margin-top:14px">
@@ -155,10 +165,8 @@ pre{margin:0;font-family:var(--mono);font-size:11.5px;background:#0f1316;color:#
       <div class="im-wrap">
         <div class="im-stage"><canvas id="im-cv" height="400" aria-label="Animated cross-section of the imploding target"></canvas></div>
         <div class="im-side">
-          <div class="ro"><div class="k">time</div><div class="v" id="ro-t">0.00<small>ns</small></div></div>
-          <div class="ro"><div class="k">laser power</div><div class="v" id="ro-p">0<small>TW</small></div></div>
-          <div class="ro"><div class="k">fuel compression</div><div class="v" id="ro-c">&times;1<small>density</small></div></div>
           <div class="ro hl"><div class="k">areal density <span class="nt">&rho;R</span></div><div class="v" id="ro-r">0.000<small>g/cm&sup2;</small></div></div>
+          <div class="mini"><div><span>time</span><b id="ro-t">0.00</b></div><div><span>laser</span><b id="ro-p">0</b></div><div><span>density</span><b id="ro-c">&times;1</b></div></div>
           <div class="phase" id="im-phase"></div>
         </div>
       </div>
@@ -168,23 +176,31 @@ pre{margin:0;font-family:var(--mono);font-size:11.5px;background:#0f1316;color:#
         <input type="range" id="im-range" min="0" max="1000" value="0" aria-label="time">
         <button class="ghost" id="im-peak">Jump to peak</button>
       </div>
-      <div class="legend"><span><i style="background:#4aa3df"></i>DT fuel (brighter = denser)</span><span><i style="background:#e8a23c"></i>ablator and pusher layers</span><span><i style="background:#888;height:2px;vertical-align:3px"></i>dashed: fuel surface at the start</span><span>black line: laser power &middot; violet line: &rho;R</span></div>
+      <div class="legend"><span><i style="background:#4aa3df"></i>fuel</span><span><i style="background:#e8a23c"></i>shell layers</span><span><i style="background:#111;height:2px;vertical-align:3px"></i>laser power</span><span><i style="background:#7b61c9;height:2px;vertical-align:3px"></i><span class="nt">&rho;R</span></span></div>
     </div>
 
-    <div class="card">
-      <div class="row"><h2 style="margin:0">Three wavelengths, one answer</h2></div>
-      <p class="note" style="margin:2px 0 6px">Shorter wavelength wins even with less energy: the light is absorbed closer to the fuel and pushes harder.</p>
-      <canvas id="c-eff" height="210"></canvas>
-      <div class="legend"><span><i style="background:#7b61c9"></i>351 nm</span><span><i style="background:#1f8a5b"></i>527 nm</span><span><i style="background:#e8622c"></i>1053 nm</span><span>same target, pulse rescaled in energy</span></div>
-      <div class="sub3" id="wl-bars"></div>
-      <h2 style="margin-top:16px">How robust is it?<span class="muted" id="rb-wl" style="text-transform:none;letter-spacing:0;font-weight:600;margin-left:8px"></span></h2>
-      <div class="facts" id="rb-facts"></div>
-      <div id="rb-bars"></div>
-      <p class="note">Loss of &rho;R when one parameter is off by 2 %. The selected wavelength follows the animation.</p>
+    <div class="stack">
+      <div class="card">
+        <h2>How we got here</h2>
+        <div id="ladder"></div>
+        <p class="note" id="ladder-note"></p>
+      </div>
+      <div class="card">
+        <h2>Shorter wavelength wins</h2>
+        <canvas id="c-eff" height="170"></canvas>
+        <div class="legend"><span><i style="background:#7b61c9"></i>351 nm</span><span><i style="background:#1f8a5b"></i>527 nm</span><span><i style="background:#e8622c"></i>1053 nm</span></div>
+      </div>
+      <div class="card">
+        <h2>Robust<span class="muted" id="rb-wl" style="text-transform:none;letter-spacing:0;font-weight:600;margin-left:8px"></span></h2>
+        <div class="facts" id="rb-facts"></div>
+        <details><summary>What hurts most</summary><div id="rb-bars" style="margin-top:6px"></div></details>
+      </div>
     </div>
   </div>
+</section>
 
-  <div class="grid g2" style="margin-top:14px">
+<section class="view" id="v-lab" style="display:none">
+  <div class="grid g2">
     <div class="card">
       <h2>1 &middot; Physicist &rarr; 2 &middot; Agents</h2>
       <textarea id="ask" placeholder="State an idea or hypothesis in plain language, e.g. &quot;A thicker beryllium ablator should keep absorption high during the main pulse&quot;"></textarea>
@@ -246,7 +262,10 @@ pre{margin:0;font-family:var(--mono);font-size:11.5px;background:#0f1316;color:#
     </div>
   </div>
 
-  <div class="card" style="margin-top:14px">
+</section>
+
+<section class="view" id="v-runs" style="display:none">
+  <div class="card">
     <div class="row"><h2 style="margin:0">Run inspector</h2><span class="muted" id="ins-title">select a champion card or a run</span>
       <span style="flex:1"></span><button class="ghost" id="ins-deck" style="display:none">MULTI-IFE input deck</button></div>
     <div class="grid" style="grid-template-columns:minmax(0,300px) minmax(0,1fr);margin-top:10px">
@@ -264,7 +283,10 @@ pre{margin:0;font-family:var(--mono);font-size:11.5px;background:#0f1316;color:#
     <pre id="deck" style="display:none;margin-top:12px"></pre>
   </div>
 
-  <div class="grid g2" style="margin-top:14px">
+</section>
+
+<section class="view" id="v-submit" style="display:none">
+  <div class="grid g2">
     <div class="card">
       <h2>Guard &middot; the parameter list</h2>
       <table class="rules">
@@ -285,6 +307,7 @@ pre{margin:0;font-family:var(--mono);font-size:11.5px;background:#0f1316;color:#
       <div id="sub"></div>
     </div>
   </div>
+</section>
 </main>
 
 <script>
@@ -355,22 +378,17 @@ function renderChamps(){
   const el=$('#champs'); el.innerHTML='';
   WL.forEach(wl=>{
     const w=STATE.wavelengths[wl]||{}, c=w.champion, d=document.createElement('div');
-    d.className='card champ'+(SEL&&SEL.champ==wl?' sel':'');
+    d.className='card champ'+(IM.wl==wl?' sel':'');
     if(c){const r=c.result, ck=c.checks||{};
-      d.innerHTML=`<div class="wl">${wl} nm &middot; budget ${w.energy_mj.toFixed(1)} MJ</div>
+      d.innerHTML=`<div class="wl">${wl} nm</div>
       <div class="big">${fmt(r.rhoR,3)}<small>g/cm&sup2; &nbsp;&rho;R</small></div>
-      <div class="kv">
-        <span>target</span><b>${c.summary.split(';')[0]}</b>
-        <span>mean density at peak</span><b>${fmt(r.rho_mean_peak,0)} g/cm&sup3; (&times;${fmt(r.rho_mean_peak/0.25,0)})</b>
-        <span>laser energy (MULTI)</span><b>${fmt(r.laser_mj,4)} MJ, absorbed ${fmt(100*r.absorbed_mj/r.laser_mj,0)} %</b>
-        <span>peak / adiabat</span><b>t = ${fmt(r.t_peak_ns,2)} ns, &alpha; = ${fmt(r.alpha_at_peak,2)}</b>
-      </div>
       ${anatomy(c.design)}
-      <div class="checks">${Object.entries(ck).map(([k,v])=>`<span class="chk ${v?'':'bad'}">${v?'&#10003;':'&#10007;'} ${k}</span>`).join('')}</div>`;
+      <div class="row" style="margin-top:8px"><span class="chk ${Object.values(ck).every(Boolean)?'':'bad'}">${Object.values(ck).every(Boolean)?'&#10003; all '+Object.keys(ck).length+' rules pass':'&#10007; rule violated'}</span>
+        <span class="muted" style="font-size:12px">${fmt(r.laser_mj,2)} of ${w.energy_mj.toFixed(1)} MJ</span><span style="flex:1"></span><a class="lnk" data-ins="${wl}">details</a></div>`;
     }else{
       d.innerHTML=`<div class="wl">${wl} nm &middot; budget ${(w.energy_mj||0).toFixed(1)} MJ</div><div class="big">${fmt(w.best_any,3)}<small>g/cm&sup2; best so far (unverified)</small></div><div class="muted">${w.n||0} runs &middot; no verified champion yet</div>`;
     }
-    d.onclick=()=>{ if(c) inspectChampion(wl); };
+    d.onclick=e=>{ if(!c)return; if(e.target.dataset.ins){inspectChampion(wl);return;} imLoad(wl); renderChamps(); };
     el.appendChild(d);
   });
 }
@@ -436,36 +454,33 @@ const LAYCOL={DT:'#4aa3df',Au:'#d4a017',Al:'#9aa5ad',Be:'#6fbf8f'};
 function anatomy(D){
   if(!D)return ''; const L=D.layers||[], tot=L.reduce((s,l)=>s+l.thick_um,0);
   const segs=[`<i style="width:44%;background:${LAYCOL.DT}" title="DT fuel ${fmt(D.r_dt_um,0)} µm"></i>`].concat(L.map((l,i)=>`<i style="width:${Math.max(3,56*l.thick_um/tot)}%;background:${LAYCOL[l.material]||'#bbb'};${i?'border-left:1px solid #fff':''}" title="${l.material} ${fmt(l.thick_um,1)} µm"></i>`));
-  const leg=[`<span><i style="background:${LAYCOL.DT}"></i>DT ${fmt(D.r_dt_um,0)} µm</span>`].concat(L.map((l,i)=>`<span><i style="background:${LAYCOL[l.material]||'#bbb'}"></i>${l.material} ${fmt(l.thick_um,1)}${i==2?' coat':i==3?' overcoat':''}</span>`));
-  return `<div class="anat" title="centre → surface, layers not to scale">${segs.join('')}</div><div class="anat-l">${leg.join('')}<span>centre &rarr; surface, not to scale</span></div>`;
+  const leg=['DT'].concat(L.map(l=>l.material)).map(m=>`<span><i style="background:${LAYCOL[m]||'#bbb'}"></i>${m=='DT'?'fuel':m=='Au'?'gold':m=='Al'?'aluminium':m}</span>`).filter((v,i,a)=>a.indexOf(v)==i);
+  return `<div class="anat" title="centre → surface, layers not to scale">${segs.join('')}</div><div class="anat-l">${leg.join('')}</div>`;
 }
 let STORY=null;
 const PNAME={'pulse_params.tc':'pulse end time','r_dt_um':'fuel radius','pulse_params.p_main':'peak power','pulse_params.p_foot':'foot power','pulse_params.q':'rise steepness','pulse_params.t0':'rise start time',
   'layers.0.thick_um':'pusher thickness','layers.1.thick_um':'ablator thickness','layers.2.thick_um':'gold coat thickness','layers.3.thick_um':'overcoat thickness'};
-function renderLadder(){
-  const L=STORY.ladder, mx=Math.max(...L.map(s=>s.v||0),1e-9);
-  $('#ladder').innerHTML=L.map((s,i)=>{const h=Math.max(6,100*(s.v||0)/mx), last=i==L.length-1;
-    return `<div class="step${last?' last':''}"><div class="col"><div class="barv${h<30?' low':''}" style="height:${h}%"><span class="val">${fmt(s.v,2)}</span></div></div>
-      <div class="n">step ${i+1}${i?` &middot; ${s.v&&L[i-1].v?'+'+Math.round(100*(s.v/L[i-1].v-1))+' %':''}`:''}</div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div>`;}).join('');
+function renderLadder(sel){
+  const L=STORY.ladder, mx=Math.max(...L.map(s=>s.v||0),1e-9); if(sel==null)sel=L.length-1;
+  $('#ladder').innerHTML=L.map((s,i)=>`<div class="hb lad${i==sel?' on':''}" data-i="${i}"><span>${esc(s.title)}</span><div class="tr"><i style="width:${100*(s.v||0)/mx}%;background:${i==L.length-1?'var(--green)':'#b9c4cc'}"></i></div><b>${fmt(s.v,2)}</b></div>`).join('');
+  $('#ladder-note').textContent=L[sel].text;
+  $$('#ladder .lad').forEach(el=>el.onclick=()=>renderLadder(+el.dataset.i));
 }
 function renderWl(){
   const C=STORY.champions, E=STORY.efficiency||[];
   const series=WL.map(wl=>{const r=E.filter(e=>e.wl==wl);return {x:r.map(e=>e.laser_mj),y:r.map(e=>e.rhoR),color:WLCOL[wl],width:2.4};});
   const pts=WL.map(wl=>{const r=E.filter(e=>e.wl==wl);return {x:r.map(e=>e.laser_mj),y:r.map(e=>e.rhoR),color:WLCOL[wl],points:true,r:3.2,alpha:1};});
   plot($('#c-eff'),{series:series.concat(pts),xlabel:'laser energy (MJ)',ylabel:'ρR (g/cm²)',xlim:[0.4,2.05],zero:true});
-  const rows=[['<span class="nt">&rho;R (g/cm&sup2;)</span>',wl=>C[wl].rhoR,2],['absorbed (%)',wl=>100*C[wl].absorbed_mj/C[wl].laser_mj,0],['<span class="nt">&rho;R</span> per MJ',wl=>C[wl].rhoR/C[wl].laser_mj,2]];
-  $('#wl-bars').innerHTML=rows.map(([name,f,d])=>{const vals=WL.filter(wl=>C[wl]).map(wl=>[wl,f(wl)]), mx=Math.max(...vals.map(v=>v[1]));
-    return `<div><h3>${name}</h3>`+vals.map(([wl,v])=>`<div class="hb"><span>${wl} nm</span><div class="tr"><i style="width:${100*v/mx}%;background:${WLCOL[wl]}"></i></div><b>${fmt(v,d)}</b></div>`).join('')+'</div>';}).join('');
 }
 function renderRobust(wl){
   const R=(STORY.robustness||{})[wl]; $('#rb-wl').textContent=wl+' nm';
   if(!R){$('#rb-facts').innerHTML='';$('#rb-bars').innerHTML='<div class="muted">no robustness study for this wavelength yet</div>';return;}
   const st=R.stability_finite_runs||[0,0], j=R.joint_1pct_sigma, cv=R.convergence||{};
   const fine=cv['n800_d0.075'], sc=R.score_zoning_rhoR;
-  $('#rb-facts').innerHTML=[['runs that finish cleanly',`${st[0]}/${st[1]}`,'copies with the fuel radius jittered'],
-    ['all parameters 1 % off',fmt(j.min,3),`worst of ${j.n} runs (nominal ${fmt(R.control_n200,3)})`],
-    ['finer simulation grid',fine?((fine>=sc?'+':'')+fmt(100*(fine/sc-1),1)+' %'):'–','800 fuel cells, 0.075 µm ablator cells']]
-    .map(([k,v,s])=>`<div class="ro"><div class="k">${k}</div><div class="v" style="font-size:21px">${v}</div><div class="muted" style="font-size:11.5px">${s}</div></div>`).join('');
+  $('#rb-facts').innerHTML=[[`${st[0]}/${st[1]}`,'jittered copies run cleanly'],
+    ['&minus;'+fmt(100*(1-j.min/R.control_n200),1)+' %','worst case, everything 1 % off'],
+    [fine?((fine>=sc?'+':'&minus;')+fmt(Math.abs(100*(fine/sc-1)),1)+' %'):'–','on a finer simulation grid']]
+    .map(([v,s])=>`<div class="ro"><div class="v" style="font-size:22px">${v}</div><div class="muted" style="font-size:12px">${s}</div></div>`).join('');
   const S=Object.entries(R.one_at_a_time_2pct.sensitivity_pct_per_2pct), mx=Math.max(...S.map(s=>s[1]),1e-9);
   $('#rb-bars').innerHTML=S.map(([k,v])=>`<div class="hb" style="grid-template-columns:150px 1fr 56px"><span>${PNAME[k]||k}</span><div class="tr"><i style="width:${100*v/mx}%;background:${v>2?'#e8622c':'#8bb9d9'}"></i></div><b>&minus;${fmt(v,1)} %</b></div>`).join('');
 }
@@ -476,7 +491,7 @@ const BEAM={351:'155,120,255',527:'70,220,130',1053:'255,96,60'};
 function imInterp(a,x){const i=Math.floor(x),u=x-i;return i>=a.length-1?a[a.length-1]:a[i]*(1-u)+a[i+1]*u;}
 async function imLoad(wl){
   IM.wl=wl; $$('#im-wl button').forEach(b=>b.classList.toggle('on',+b.dataset.wl==wl)); imStop();
-  if(STORY)renderRobust(wl);
+  if(STORY)renderRobust(wl); if(STATE)renderChamps();
   if(!IM.cache[wl]){ $('#im-sub').textContent='loading the scoring run …'; IM.d=null; imDraw();
     const d=await (await fetch('/api/champion_detail?wl='+wl)).json(); if(d.error||!d.result.profiles){$('#im-sub').textContent='no champion yet';return;} IM.cache[wl]=d; }
   if(IM.wl!=wl)return;
@@ -486,7 +501,7 @@ async function imLoad(wl){
   let ipk=0; for(let i=0;i<n;i++)if(pr.rhoR[i]>pr.rhoR[ipk])ipk=i;
   const tl=d.pulse.t_ns[d.pulse.t_ns.length-1], pmax=Math.max(...d.pulse.p_tw);
   IM.d={pr,r,n,ipk,tl,pmax,pulse:d.pulse,R0:pr.r_dt_um[0],Rout:pr.r_out_um[0],pp:d.design.pulse_params||{}};
-  $('#im-sub').textContent=`${wl} nm champion · the actual MULTI-IFE scoring run`;
+  $('#im-sub').textContent='real MULTI-IFE run';
   IM.f=0; imDraw(); imTimeline();
 }
 function imPhase(t){
@@ -500,6 +515,7 @@ function imPhase(t){
 }
 function imDraw(){
   const cv=$('#im-cv'), dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=+cv.getAttribute('height');
+  if(W<40)return;            // view is hidden
   cv.width=W*dpr; cv.height=H*dpr; cv.style.height=H+'px'; const g=cv.getContext('2d'); g.scale(dpr,dpr);
   g.fillStyle='#0b0d12'; g.fillRect(0,0,W,H);
   const D=IM.d; if(!D){g.fillStyle='#9aa3b2';g.font='13px sans-serif';g.fillText('loading …',16,26);return;}
@@ -535,11 +551,10 @@ function imDraw(){
   // scale bar and labels
   const bar=200*S; g.strokeStyle='#cfd6dd'; g.lineWidth=2; g.beginPath(); g.moveTo(16,H-18); g.lineTo(16+bar,H-18); g.stroke();
   g.fillStyle='#cfd6dd'; g.font='12px -apple-system,sans-serif'; g.textAlign='left'; g.fillText('200 µm',16,H-24);
-  g.textAlign='right'; g.fillText(`fuel radius ${fmt(rdt,0)} µm  (start ${fmt(D.R0,0)})`,W-14,H-18);
   if(a>0.004){g.fillStyle=`rgba(${rgb},1)`;g.textAlign='left';g.fillText(`laser ${IM.wl} nm`,16,22);}
   // readouts
-  $('#ro-t').innerHTML=`${fmt(t,2)}<small>ns</small>`; $('#ro-p').innerHTML=`${fmt(p,0)}<small>TW</small>`;
-  $('#ro-c').innerHTML=`&times;${comp>=100?fmt(comp,0):fmt(comp,1)}<small>density</small>`;
+  $('#ro-t').textContent=fmt(t,1)+' ns'; $('#ro-p').textContent=fmt(p,0)+' TW';
+  $('#ro-c').textContent='×'+fmt(comp,0);
   $('#ro-r').innerHTML=`${fmt(imInterp(pr.rhoR,f),3)}<small>g/cm&sup2;</small>`;
   const [h,txt]=imPhase(t); $('#im-phase').innerHTML=`<b>${h}</b>${txt}`;
   $('#im-range').value=Math.round(1000*f/(D.n-1));
@@ -547,7 +562,7 @@ function imDraw(){
 }
 let TL=null;
 function imTimeline(){
-  const D=IM.d; if(!D)return; const pr=D.pr, tmax=pr.t_ns[D.n-1], rmax=Math.max(...pr.rhoR.slice(0,D.n));
+  const D=IM.d; if(!D||$('#im-tl').clientWidth<40)return; const pr=D.pr, tmax=pr.t_ns[D.n-1], rmax=Math.max(...pr.rhoR.slice(0,D.n));
   TL=plot($('#im-tl'),{series:[{x:D.pulse.t_ns,y:D.pulse.p_tw,color:'#111',width:1.8,fill:'rgba(139,185,217,.35)'},{x:pr.t_ns.slice(0,D.n),y:pr.rhoR.slice(0,D.n),color:'#7b61c9',width:2,y2:true}],
     xlim:[0,tmax],zero:true,ylabel:'TW',y2:{lim:[0,rmax*1.08],label:'ρR'}});
   IM.tlImg=null; imCursor();
@@ -576,13 +591,23 @@ async function loadStory(){
   STORY=await (await fetch('/api/story')).json(); renderLadder(); renderWl(); renderRobust(IM.wl);
 }
 
+// ---------- views ----------
+function showView(v){
+  $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));
+  ['overview','lab','runs','submit'].forEach(k=>$('#v-'+k).style.display=(k==v?'':'none'));
+  if(v=='overview'){ if(STORY)renderWl(); imDraw(); imTimeline(); } else imStop();
+  if(v=='lab')drawExplore();
+  window.scrollTo(0,0);
+}
+$$('#nav button').forEach(b=>b.onclick=()=>showView(b.dataset.v));
+
 // ---------- inspector ----------
-async function inspectChampion(wl){ SEL={champ:wl}; renderChamps(); $('#ins-title').textContent=`loading champion ${wl} nm …`;
+async function inspectChampion(wl){ showView('runs'); SEL={champ:wl}; renderChamps(); $('#ins-title').textContent=`loading champion ${wl} nm …`;
   const d=await (await fetch('/api/champion_detail?wl='+wl)).json(); showDetail(d,`champion ${wl} nm · scoring zoning (400 DT cells)`); }
-async function inspectRun(id){ SEL={run:id}; renderChamps(); $('#ins-title').textContent=`re-running #${id} with profile output …`;
+async function inspectRun(id){ showView('runs'); SEL={run:id}; renderChamps(); $('#ins-title').textContent=`re-running #${id} with profile output …`;
   const d=await (await fetch('/api/detail?id='+id)).json(); showDetail(d,`run #${id} · ${d.meta&&d.meta.tag||''} · near-scoring zoning`); SEL.id=id;
   $('#ins-deck').style.display=''; $('#ins-deck').onclick=async()=>{const t=await (await fetch('/api/deck?id='+id)).text(); const p=$('#deck'); p.textContent=t; p.style.display=p.style.display=='none'?'':'none';};
-  document.querySelector('#ins-title').scrollIntoView({behavior:'smooth',block:'start'}); }
+ }
 function showDetail(d,title){
   if(d.error){$('#ins-title').textContent=d.error;return;}
   const r=d.result, pr=r.profiles, D=d.design; $('#ins-title').textContent=title; $('#deck').style.display='none';
@@ -641,7 +666,7 @@ const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[
 async function loadLog(){
   const L=await (await fetch('/api/logbook')).json();
   $('#logbook').innerHTML=L.slice().reverse().map(l=>{const v=(l.verdict||'');const k=v.startsWith('SUPPORTED')?'S':(v.startsWith('REFUTED')?'Rf':'I');
-    return `<div class="log"><div><span class="verdict ${k}">${k=='S'?'SUPPORTED':k=='Rf'?'REFUTED':'FINDING'}</span> <span class="muted">&middot; ${l.wl||''} nm &middot; ${l.author||''} &middot; ${l.n_runs||0} runs</span></div><div><b>${esc(l.hypothesis||'')}</b></div><div class="muted">${esc(v.replace(/^(SUPPORTED|REFUTED|INCONCLUSIVE)\s*[-–—:]?\s*/,''))}</div></div>`}).join('')||'<div class="muted">no entries yet</div>';
+    return `<div class="log"><div><span class="verdict ${k}">${k=='S'?'SUPPORTED':k=='Rf'?'REFUTED':'FINDING'}</span> <span class="muted">&middot; ${l.wl||''} nm &middot; ${l.n_runs||0} runs</span></div><div>${esc(l.hypothesis||'')}</div><details><summary>why</summary><div class="muted" style="margin-top:4px">${esc(v.replace(/^(SUPPORTED|REFUTED|INCONCLUSIVE)\s*[-–—:]?\s*/,''))}<br><span style="font-size:11.5px">${esc(l.author||'')}</span></div></details></div>`}).join('')||'<div class="muted">no entries yet</div>';
 }
 async function loadSub(){
   const s=await (await fetch('/api/submission')).json(); const names=Object.keys(s.files);
