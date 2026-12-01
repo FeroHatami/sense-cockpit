@@ -85,6 +85,7 @@ pre{margin:0;font-family:var(--mono);font-size:11.5px;background:#0f1316;color:#
 .nav button{background:transparent;color:#aab4bc;padding:6px 14px;border-radius:8px;font-weight:600}
 .nav button:hover{color:#fff}
 .nav button.on{background:#fff;color:#000}
+.demo-btn{background:#2f9e6b;color:#fff;padding:6px 16px;border-radius:8px;font-weight:700;margin-left:10px;border:0;cursor:pointer}.demo-btn:hover{background:#38b77d}.demo-btn:disabled{opacity:.6;cursor:default}
 .stack{display:flex;flex-direction:column;gap:14px;min-width:0}
 .mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .mini div{border:1px solid var(--soft);border-radius:10px;padding:6px 8px;min-width:0}
@@ -145,7 +146,7 @@ details summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--mute
 <body>
 <header>
   <h1>Sense Cockpit</h1>
-  <nav class="nav" id="nav"><button data-v="overview" class="on">Overview</button><button data-v="lab">Lab</button><button data-v="runs">Inspect</button><button data-v="submit">Submission</button></nav>
+  <nav class="nav" id="nav"><button data-v="overview" class="on">Overview</button><button data-v="lab">Lab</button><button data-v="runs">Inspect</button><button data-v="submit">Submission</button></nav><button id="demo-go" class="demo-btn" title="Plays the 351 nm implosion, then opens the champion in Inspect">&#9654; Demo</button>
   <span class="sp"></span>
   <span class="badge" id="b-runs">0 runs</span>
   <span class="badge" id="b-llm">planner</span>
@@ -514,7 +515,7 @@ function imPhase(t){
   return ['Picket and foot','A short spike and a low foot launch a gentle first shock, which keeps the fuel cold and squeezable.'];
 }
 function imDraw(){
-  const cv=$('#im-cv'), dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=+cv.getAttribute('height');
+  const cv=$('#im-cv'); if(!cv.dataset.h)cv.dataset.h=cv.getAttribute('height'); const dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=+cv.dataset.h;
   if(W<40)return;            // view is hidden
   cv.width=W*dpr; cv.height=H*dpr; cv.style.height=H+'px'; const g=cv.getContext('2d'); g.scale(dpr,dpr);
   g.fillStyle='#0b0d12'; g.fillRect(0,0,W,H);
@@ -601,6 +602,21 @@ function showView(v){
 }
 $$('#nav button').forEach(b=>b.onclick=()=>showView(b.dataset.v));
 
+
+// ---------- one-click demo ----------
+$('#demo-go').onclick=async()=>{
+  const b=$('#demo-go'); if(b.disabled)return; b.disabled=true; b.textContent='Demo running…';
+  try{
+    fetch('/api/champion_detail?wl=351').catch(()=>{});            // warm the inspector in the background
+    showView('overview'); await imLoad(351); renderChamps();
+    if(IM.d){ imStop(); IM.f=0; $('#im-play').click(); }
+    const t0=performance.now();                                       // wait for the implosion to finish (max 25 s)
+    while(IM.playing && performance.now()-t0<25000) await new Promise(r=>setTimeout(r,250));
+    await new Promise(r=>setTimeout(r,1200));
+    await inspectChampion(351);
+  }catch(e){ console.error(e); }
+  b.disabled=false; b.innerHTML='&#9654; Demo';
+};
 // ---------- inspector ----------
 async function inspectChampion(wl){ showView('runs'); SEL={champ:wl}; renderChamps(); $('#ins-title').textContent=`loading champion ${wl} nm …`;
   const d=await (await fetch('/api/champion_detail?wl='+wl)).json(); showDetail(d,`champion ${wl} nm · scoring zoning (400 DT cells)`); }
