@@ -1,5 +1,5 @@
 """
-server.py - Fusion Cockpit backend (stdlib only).
+server.py - Sense Cockpit backend (stdlib only).
 
     python cockpit/server.py [--port 8765]
 
@@ -392,5 +392,5 @@ if __name__ == "__main__":
     ap.add_argument("--port", type=int, default=8765)
     a = ap.parse_args()
     os.chdir(HERE)
-    print(f"Fusion Cockpit on http://localhost:{a.port}  (LLM backend: {agent.llm_backend()})")
+    print(f"Sense Cockpit on http://localhost:{a.port}  (LLM backend: {agent.llm_backend()})")
     ThreadingHTTPServer(("127.0.0.1", a.port), H).serve_forever()

@@ -1,5 +1,5 @@
 """
-autopilot.py - the closed design loop of the Fusion Cockpit.
+autopilot.py - the closed design loop of the Sense Cockpit.
 
 Three components, combined:
   1. MEMORY     every MULTI-IFE run ever made (runs/db.jsonl) and the logbook
